@@ -38,17 +38,25 @@ export class MockDiscordClient {
  * Create a mock Discord Channel
  */
 export function createMockChannel(overrides = {}) {
+  const mockMessage = {
+    id: '111222333',
+    content: 'Test message',
+    author: { id: '555666777', username: 'test-user' },
+    createdTimestamp: Date.now(),
+  };
+
   return {
     id: '123456789',
     name: 'test-channel',
     type: 0, // GuildText
-    guild: createMockGuild(),
-    send: vi.fn().mockResolvedValue(createMockMessage()),
-    fetch: vi.fn().mockResolvedValue(this),
-    edit: vi.fn().mockResolvedValue(this),
+    isTextBased: vi.fn(() => true),
+    guild: null, // Prevent circular reference
+    send: vi.fn().mockResolvedValue(mockMessage),
+    fetch: vi.fn().mockResolvedValue(null),
+    edit: vi.fn().mockResolvedValue(null),
     delete: vi.fn().mockResolvedValue(undefined),
     messages: {
-      fetch: vi.fn().mockResolvedValue(createMockMessage()),
+      fetch: vi.fn().mockResolvedValue(mockMessage),
       cache: new Map(),
     },
     permissionsFor: vi.fn().mockReturnValue({
@@ -95,8 +103,8 @@ export function createMockUser(overrides = {}) {
     bot: false,
     system: false,
     avatar: 'avatar-hash',
-    send: vi.fn().mockResolvedValue(createMockMessage()),
-    fetch: vi.fn().mockResolvedValue(this),
+    send: vi.fn().mockResolvedValue(null), // Prevent circular reference
+    fetch: vi.fn().mockResolvedValue(null),
     ...overrides,
   };
 }
@@ -108,15 +116,15 @@ export function createMockMessage(overrides = {}) {
   return {
     id: '111222333',
     content: 'Test message',
-    author: createMockUser(),
-    channel: createMockChannel(),
-    guild: createMockGuild(),
+    author: { id: '555666777', username: 'test-user' }, // Minimal user without circular refs
+    channel: null, // Prevent circular reference
+    guild: null, // Prevent circular reference
     createdTimestamp: Date.now(),
     editable: true,
     deletable: true,
-    edit: vi.fn().mockResolvedValue(this),
+    edit: vi.fn().mockResolvedValue(null),
     delete: vi.fn().mockResolvedValue(undefined),
-    reply: vi.fn().mockResolvedValue(createMockMessage()),
+    reply: vi.fn().mockResolvedValue(null), // Prevent circular reference
     react: vi.fn().mockResolvedValue(undefined),
     reactions: {
       removeAll: vi.fn().mockResolvedValue(undefined),

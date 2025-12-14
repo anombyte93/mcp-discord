@@ -340,4 +340,240 @@ describe('Webhook Handlers', () => {
       expect(mockWebhook.delete).toHaveBeenCalledWith('Webhook deleted via API');
     });
   });
+
+  describe('Webhook Integration Tests', () => {
+    it('Should handle API errors gracefully on webhook creation', async () => {
+      // Arrange
+      const error = new Error('Missing Permissions');
+      mockClient.channels.fetch.mockResolvedValue(mockChannel);
+      mockChannel.createWebhook.mockRejectedValue(error);
+
+      const args = {
+        channelId: 'test-channel-123',
+        name: 'Test Webhook'
+      };
+
+      // Act
+      const result = await createWebhookHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('Error');
+    });
+
+    it('Should handle API errors gracefully on webhook send', async () => {
+      // Arrange
+      const error = new Error('Webhook execution failed');
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+      mockWebhook.send.mockRejectedValue(error);
+
+      const args = {
+        webhookId: 'test-webhook-456',
+        webhookToken: 'test-token-xyz',
+        content: 'Test message'
+      };
+
+      // Act
+      const result = await sendWebhookMessageHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('Discord API Error');
+    });
+
+    it('Should handle API errors gracefully on webhook deletion', async () => {
+      // Arrange
+      const error = new Error('Webhook not found');
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+      mockWebhook.delete.mockRejectedValue(error);
+
+      const args = {
+        webhookId: 'test-webhook-456',
+        webhookToken: 'test-token-xyz'
+      };
+
+      // Act
+      const result = await deleteWebhookHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('Discord API Error');
+    });
+
+    it('Should support webhook creation with avatar URL', async () => {
+      // Arrange
+      mockClient.channels.fetch.mockResolvedValue(mockChannel);
+      mockChannel.createWebhook.mockResolvedValue(mockWebhook);
+
+      const avatarUrl = 'https://example.com/avatar.png';
+      const args = {
+        channelId: 'test-channel-123',
+        name: 'Avatar Webhook',
+        avatar: avatarUrl
+      };
+
+      // Act
+      const result = await createWebhookHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(mockChannel.createWebhook).toHaveBeenCalledWith({
+        name: 'Avatar Webhook',
+        avatar: avatarUrl,
+        reason: undefined
+      });
+    });
+
+    it('Should include both username and avatar in webhook message', async () => {
+      // Arrange
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+
+      const args = {
+        webhookId: 'test-webhook-456',
+        webhookToken: 'test-token-xyz',
+        content: 'Styled message',
+        username: 'CustomBot',
+        avatarURL: 'https://example.com/bot-avatar.png'
+      };
+
+      // Act
+      const result = await sendWebhookMessageHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(mockWebhook.send).toHaveBeenCalledWith({
+        content: 'Styled message',
+        username: 'CustomBot',
+        avatarURL: 'https://example.com/bot-avatar.png',
+        threadId: undefined
+      });
+    });
+
+    it('Should handle webhook with minimal token', async () => {
+      // Arrange
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+
+      const args = {
+        webhookId: 'test-webhook-456',
+        webhookToken: 'short',
+        content: 'Test'
+      };
+
+      // Act
+      const result = await sendWebhookMessageHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(mockClient.fetchWebhook).toHaveBeenCalledWith('test-webhook-456', 'short');
+    });
+
+    it('Should return success with complete webhook info on creation', async () => {
+      // Arrange
+      mockClient.channels.fetch.mockResolvedValue(mockChannel);
+      mockWebhook.id = 'webhook-full-id-999';
+      mockWebhook.token = 'very-long-token-string-xyz';
+      mockChannel.createWebhook.mockResolvedValue(mockWebhook);
+
+      const args = {
+        channelId: 'test-channel-123',
+        name: 'Complete Webhook'
+      };
+
+      // Act
+      const result = await createWebhookHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(result.content[0].text).toContain('webhook-full-id-999');
+      expect(result.content[0].text).toContain('very-long-token-string-xyz');
+    });
+
+    it('Should send long content message via webhook', async () => {
+      // Arrange
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+      const longContent = 'A'.repeat(1500); // Long message
+
+      const args = {
+        webhookId: 'test-webhook-456',
+        webhookToken: 'test-token-xyz',
+        content: longContent
+      };
+
+      // Act
+      const result = await sendWebhookMessageHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(mockWebhook.send).toHaveBeenCalledWith({
+        content: longContent,
+        username: undefined,
+        avatarURL: undefined,
+        threadId: undefined
+      });
+    });
+
+    it('Should pass audit reason through creation', async () => {
+      // Arrange
+      mockClient.channels.fetch.mockResolvedValue(mockChannel);
+      mockChannel.createWebhook.mockResolvedValue(mockWebhook);
+
+      const auditReason = 'Created for integration testing';
+      const args = {
+        channelId: 'test-channel-123',
+        name: 'Audit Webhook',
+        reason: auditReason
+      };
+
+      // Act
+      const result = await createWebhookHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(mockChannel.createWebhook).toHaveBeenCalledWith({
+        name: 'Audit Webhook',
+        avatar: undefined,
+        reason: auditReason
+      });
+    });
+
+    it('Should verify webhook fetch uses correct credentials', async () => {
+      // Arrange
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+
+      const webhookId = 'unique-webhook-id';
+      const webhookToken = 'secret-token-12345';
+
+      const args = {
+        webhookId,
+        webhookToken,
+        content: 'Test'
+      };
+
+      // Act
+      await sendWebhookMessageHandler(args, mockContext);
+
+      // Assert
+      expect(mockClient.fetchWebhook).toHaveBeenCalledWith(webhookId, webhookToken);
+      expect(mockClient.fetchWebhook).toHaveBeenCalledTimes(1);
+    });
+
+    it('Should delete webhook with audit reason logged', async () => {
+      // Arrange
+      mockClient.fetchWebhook.mockResolvedValue(mockWebhook);
+      const reason = 'Scheduled deletion - webhook expired';
+
+      const args = {
+        webhookId: 'test-webhook-456',
+        webhookToken: 'test-token-xyz',
+        reason
+      };
+
+      // Act
+      const result = await deleteWebhookHandler(args, mockContext);
+
+      // Assert
+      expect(result.isError).toBeUndefined();
+      expect(mockWebhook.delete).toHaveBeenCalledWith(reason);
+    });
+  });
 });
