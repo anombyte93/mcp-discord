@@ -41,7 +41,7 @@ describe('sendMessageHandler', () => {
       const args = {
         channelId: '123456789',
         message: 'This is a reply',
-        replyToMessageId,
+        replyToMessageId: replyMessageId,
       };
 
       // Act

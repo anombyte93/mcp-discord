@@ -75,7 +75,18 @@ export function createMockGuild(overrides = {}) {
     name: 'Test Server',
     owner: createMockUser(),
     members: {
-      fetch: vi.fn().mockResolvedValue(createMockMember()),
+      fetch: vi.fn().mockResolvedValue({
+        id: '555666777',
+        user: createMockUser(),
+        nickname: null,
+        roles: {
+          cache: new Map(),
+          add: vi.fn().mockResolvedValue({}),
+          remove: vi.fn().mockResolvedValue({}),
+        },
+        kick: vi.fn().mockResolvedValue(undefined),
+        ban: vi.fn().mockResolvedValue(undefined),
+      }),
       cache: new Map(),
     },
     channels: {
@@ -85,7 +96,7 @@ export function createMockGuild(overrides = {}) {
     roles: {
       cache: new Map(),
     },
-    fetch: vi.fn().mockResolvedValue(this),
+    fetch: vi.fn().mockResolvedValue({}),
     leave: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
@@ -142,7 +153,7 @@ export function createMockMember(overrides = {}) {
   return {
     id: '555666777',
     user: createMockUser(),
-    guild: createMockGuild(),
+    guild: null, // Prevent circular reference with createMockGuild
     nickname: null,
     roles: {
       cache: new Map(),
