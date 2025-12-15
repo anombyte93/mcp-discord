@@ -62,12 +62,7 @@ import {
   scheduleMessageHandler,
   scheduleAnnouncementHandler,
   cancelScheduledHandler,
-  listScheduledHandler,
-  initializeAnalyticsHandler,
-  analyzeServerMetricsHandler,
-  analyzeChannelMetricsHandler,
-  postAnalyticsReportHandler,
-  cleanupAnalyticsDataHandler
+  listScheduledHandler
 } from './tools/tools.js';
 import { getHealthStatusHandler } from './tools/health.js';
 import { editMessageHandler } from './tools/message.js';

@@ -30,8 +30,13 @@ export async function initializeAnalyticsHandler(
 
     if (!guildId || !categoryId) {
       return {
-        type: 'text',
-        text: 'Error: guildId and categoryId are required',
+        content: [
+          {
+            type: 'text',
+            text: 'Error: guildId and categoryId are required',
+          }
+        ],
+        isError: true,
       };
     }
 
@@ -42,13 +47,22 @@ export async function initializeAnalyticsHandler(
     );
 
     return {
-      type: 'text',
-      text: `✅ Analytics infrastructure initialized!\n\n**Channel:** #server-stats (${result.channelId})\n**Webhook:** Configured for automated reporting\n\nReady to post weekly analytics reports.`,
+      content: [
+        {
+          type: 'text',
+          text: `✅ Analytics infrastructure initialized!\n\n**Channel:** #server-stats (${result.channelId})\n**Webhook:** Configured for automated reporting\n\nReady to post weekly analytics reports.`,
+        }
+      ],
     };
   } catch (error) {
     return {
-      type: 'text',
-      text: `Error initializing analytics: ${(error as Error).message}`,
+      content: [
+        {
+          type: 'text',
+          text: `Error initializing analytics: ${(error as Error).message}`,
+        }
+      ],
+      isError: true,
     };
   }
 }
@@ -70,8 +84,13 @@ export async function analyzeServerMetricsHandler(
 
     if (!guildId) {
       return {
-        type: 'text',
-        text: 'Error: guildId is required',
+        content: [
+          {
+            type: 'text',
+            text: 'Error: guildId is required',
+          }
+        ],
+        isError: true,
       };
     }
 
@@ -102,13 +121,22 @@ ${Array.from(metrics.channelActivity.entries())
     `.trim();
 
     return {
-      type: 'text',
-      text: report,
+      content: [
+        {
+          type: 'text',
+          text: report,
+        }
+      ],
     };
   } catch (error) {
     return {
-      type: 'text',
-      text: `Error analyzing server metrics: ${(error as Error).message}`,
+      content: [
+        {
+          type: 'text',
+          text: `Error analyzing server metrics: ${(error as Error).message}`,
+        }
+      ],
+      isError: true,
     };
   }
 }
@@ -170,8 +198,13 @@ export async function analyzeChannelMetricsHandler(
     };
   } catch (error) {
     return {
-      type: 'text',
-      text: `Error analyzing channel metrics: ${(error as Error).message}`,
+      content: [
+        {
+          type: 'text',
+          text: `Error analyzing channel metrics: ${(error as Error).message}`,
+        }
+      ],
+      isError: true,
     };
   }
 }

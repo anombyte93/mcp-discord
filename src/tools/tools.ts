@@ -79,13 +79,6 @@ import {
   cancelScheduledHandler,
   listScheduledHandler
 } from './scheduled.js';
-import {
-  initializeAnalyticsHandler,
-  analyzeServerMetricsHandler,
-  analyzeChannelMetricsHandler,
-  postAnalyticsReportHandler,
-  cleanupAnalyticsDataHandler
-} from './analytics-handlers.js';
 
 // Export tool handlers
 export {
@@ -151,13 +144,7 @@ export {
   scheduleMessageHandler,
   scheduleAnnouncementHandler,
   cancelScheduledHandler,
-  listScheduledHandler,
-  // Analytics handlers (Task 9)
-  initializeAnalyticsHandler,
-  analyzeServerMetricsHandler,
-  analyzeChannelMetricsHandler,
-  postAnalyticsReportHandler,
-  cleanupAnalyticsDataHandler
+  listScheduledHandler
 };
 
 // Export common types

@@ -1,10 +1,12 @@
 /**
  * Onboarding Infrastructure Tools
  * Handles setup of onboarding channels and welcome flows
+ *
+ * Note: These are utility functions for future integration into MCP tools.
+ * Currently, use src/deployOnboarding.ts for standalone deployment.
  */
 
-import { Client, ChannelType, PermissionFlagsBits, CategoryChannel } from "discord.js";
-import { ToolResponse, formatErrorResponse } from "../errors.js";
+import { Client, ChannelType, CategoryChannel } from "discord.js";
 
 // Onboarding channel definitions
 const ONBOARDING_CHANNELS = {
@@ -32,14 +34,26 @@ const ONBOARDING_CHANNELS = {
   ],
 };
 
+interface OnboardingResult {
+  success: boolean;
+  categoryId?: string;
+  channelIds?: { [key: string]: string };
+  message: string;
+  error?: string;
+}
+
 export async function setupOnboardingCategory(
   client: Client,
   guildId: string
-): Promise<ToolResponse> {
+): Promise<OnboardingResult> {
   try {
     const guild = await client.guilds.fetch(guildId);
     if (!guild) {
-      return formatErrorResponse("Guild not found", `Guild ${guildId}`);
+      return {
+        success: false,
+        message: "Guild not found",
+        error: `Guild ${guildId}`,
+      };
     }
 
     // Create the onboarding category at position 0
@@ -52,14 +66,15 @@ export async function setupOnboardingCategory(
 
     return {
       success: true,
-      data: {
-        categoryId: category.id,
-        categoryName: category.name,
-        message: "Onboarding category created successfully",
-      },
+      categoryId: category.id,
+      message: "Onboarding category created successfully",
     };
   } catch (error) {
-    return formatErrorResponse("Failed to create onboarding category", error);
+    return {
+      success: false,
+      message: "Failed to create onboarding category",
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
@@ -67,14 +82,18 @@ export async function setupOnboardingChannels(
   client: Client,
   guildId: string,
   categoryId: string
-): Promise<ToolResponse> {
+): Promise<OnboardingResult> {
   try {
     const guild = await client.guilds.fetch(guildId);
     if (!guild) {
-      return formatErrorResponse("Guild not found", `Guild ${guildId}`);
+      return {
+        success: false,
+        message: "Guild not found",
+        error: `Guild ${guildId}`,
+      };
     }
 
-    const createdChannels = [];
+    const channelIds: { [key: string]: string } = {};
 
     for (const channelConfig of ONBOARDING_CHANNELS.channels) {
       const channel = await guild.channels.create({
@@ -87,33 +106,27 @@ export async function setupOnboardingChannels(
         reason: "Onboarding infrastructure setup",
       });
 
-      createdChannels.push({
-        id: channel.id,
-        name: channel.name,
-        topic: channel.topic,
-      });
+      channelIds[channelConfig.name] = channel.id;
     }
 
     return {
       success: true,
-      data: {
-        channelsCreated: createdChannels.length,
-        channels: createdChannels,
-        message: `Created ${createdChannels.length} onboarding channels`,
-      },
+      channelIds,
+      message: `Created ${Object.keys(channelIds).length} onboarding channels`,
     };
   } catch (error) {
-    return formatErrorResponse(
-      "Failed to create onboarding channels",
-      error
-    );
+    return {
+      success: false,
+      message: "Failed to create onboarding channels",
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
 export async function setupCompleteOnboarding(
   client: Client,
   guildId: string
-): Promise<ToolResponse> {
+): Promise<OnboardingResult> {
   try {
     // Step 1: Create category
     const categoryResult = await setupOnboardingCategory(client, guildId);
@@ -121,7 +134,7 @@ export async function setupCompleteOnboarding(
       return categoryResult;
     }
 
-    const categoryId = (categoryResult.data as any).categoryId;
+    const categoryId = categoryResult.categoryId!;
 
     // Step 2: Create channels in category
     const channelsResult = await setupOnboardingChannels(
@@ -135,43 +148,44 @@ export async function setupCompleteOnboarding(
 
     return {
       success: true,
-      data: {
-        setup: "complete",
-        category: (categoryResult.data as any),
-        channels: (channelsResult.data as any),
-        message:
-          "Onboarding infrastructure setup complete. Ready for welcome message deployment.",
-      },
+      categoryId,
+      channelIds: channelsResult.channelIds,
+      message: "Onboarding infrastructure setup complete",
     };
   } catch (error) {
-    return formatErrorResponse("Failed to complete onboarding setup", error);
+    return {
+      success: false,
+      message: "Failed to complete onboarding setup",
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
 export async function getOnboardingStatus(
   client: Client,
   guildId: string
-): Promise<ToolResponse> {
+): Promise<OnboardingResult> {
   try {
     const guild = await client.guilds.fetch(guildId);
     if (!guild) {
-      return formatErrorResponse("Guild not found", `Guild ${guildId}`);
+      return {
+        success: false,
+        message: "Guild not found",
+        error: `Guild ${guildId}`,
+      };
     }
 
     // Check if onboarding category exists
     const category = guild.channels.cache.find(
       (ch) =>
-        ch.isCategory() &&
+        ch instanceof CategoryChannel &&
         ch.name === ONBOARDING_CHANNELS.category.name
     );
 
     if (!category) {
       return {
         success: true,
-        data: {
-          status: "not_started",
-          message: "Onboarding infrastructure not yet created",
-        },
+        message: "Onboarding infrastructure not yet created",
       };
     }
 
@@ -190,16 +204,14 @@ export async function getOnboardingStatus(
 
     return {
       success: true,
-      data: {
-        status: "in_progress",
-        categoryId: category.id,
-        categoryName: category.name,
-        channelsCreated: existingChannels.length,
-        channels: existingChannels,
-        message: `Onboarding infrastructure ${existingChannels.length === 3 ? "complete" : "partially complete"}`,
-      },
+      categoryId: category.id,
+      message: `Onboarding infrastructure ${existingChannels.length === 3 ? "complete" : "partially complete"}`,
     };
   } catch (error) {
-    return formatErrorResponse("Failed to get onboarding status", error);
+    return {
+      success: false,
+      message: "Failed to get onboarding status",
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
