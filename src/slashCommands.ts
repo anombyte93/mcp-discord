@@ -78,6 +78,11 @@ export const slashCommands = [
   new SlashCommandBuilder()
     .setName('help')
     .setDescription('Show all available commands')
+    .toJSON(),
+
+  new SlashCommandBuilder()
+    .setName('status')
+    .setDescription('Check bot status and uptime')
     .toJSON()
 ];
 
@@ -233,6 +238,7 @@ export async function handleSlashCommand(interaction: ChatInputCommandInteractio
             description: 'MCP Discord Bot Commands',
             fields: [
               { name: '/ping', value: 'Check if the bot is responsive', inline: true },
+              { name: '/status', value: 'Bot status and uptime', inline: true },
               { name: '/serverinfo', value: 'Get server information', inline: true },
               { name: '/channels', value: 'List all text channels', inline: true },
               { name: '/categories', value: 'List all categories', inline: true },
@@ -246,6 +252,40 @@ export async function handleSlashCommand(interaction: ChatInputCommandInteractio
           ephemeral: true
         });
         break;
+
+      case 'status': {
+        const uptime = process.uptime();
+        const days = Math.floor(uptime / 86400);
+        const hours = Math.floor((uptime % 86400) / 3600);
+        const minutes = Math.floor((uptime % 3600) / 60);
+        const seconds = Math.floor(uptime % 60);
+        const uptimeStr = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+        const memUsage = process.memoryUsage();
+        const memMB = (memUsage.heapUsed / 1024 / 1024).toFixed(2);
+
+        const guildCount = client.guilds.cache.size;
+        const totalChannels = client.channels.cache.size;
+
+        await interaction.reply({
+          embeds: [{
+            title: '🤖 Bot Status',
+            fields: [
+              { name: 'Status', value: '🟢 Online', inline: true },
+              { name: 'Uptime', value: uptimeStr, inline: true },
+              { name: 'Latency', value: `${client.ws.ping}ms`, inline: true },
+              { name: 'Memory', value: `${memMB} MB`, inline: true },
+              { name: 'Servers', value: `${guildCount}`, inline: true },
+              { name: 'Channels', value: `${totalChannels}`, inline: true },
+              { name: 'Node.js', value: process.version, inline: true },
+              { name: 'Discord.js', value: 'v14', inline: true }
+            ],
+            color: 0x00FF00,
+            timestamp: new Date().toISOString()
+          }]
+        });
+        break;
+      }
 
       default:
         await interaction.reply({ content: 'Unknown command.', ephemeral: true });
