@@ -16,7 +16,8 @@ import {
   readMessagesHandler,
   createCategoryHandler,
   editCategoryHandler,
-  deleteCategoryHandler
+  deleteCategoryHandler,
+  editChannelHandler
 } from './channel.js';
 import { 
   getServerInfoHandler, 
@@ -35,6 +36,7 @@ import {
   editWebhookHandler,
   deleteWebhookHandler
 } from './webhooks.js';
+import { deployCommandsHandler } from './deploy-commands.js';
 
 // Export tool handlers
 export {
@@ -47,6 +49,7 @@ export {
   deleteForumPostHandler,
   createTextChannelHandler,
   deleteChannelHandler,
+  editChannelHandler,
   readMessagesHandler,
   getServerInfoHandler,
   addReactionHandler,
@@ -61,7 +64,8 @@ export {
   editCategoryHandler,
   deleteCategoryHandler,
   listServersHandler,
-  searchMessagesHandler
+  searchMessagesHandler,
+  deployCommandsHandler
 };
 
 // Export common types

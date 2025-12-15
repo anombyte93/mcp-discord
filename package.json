@@ -16,6 +16,8 @@
     "start": "node build/index.js",
     "dev": "node --loader ts-node/esm src/index.ts",
     "test-api": "node test-api.js",
+    "deploy-commands": "node --loader ts-node/esm src/deploy-commands.ts",
+    "deploy-commands:guild": "node --loader ts-node/esm src/deploy-commands.ts",
     "prepublishOnly": "npm run build"
   },
   "keywords": [

@@ -17,6 +17,7 @@ import {
   deleteForumPostHandler,
   createTextChannelHandler,
   deleteChannelHandler,
+  editChannelHandler,
   readMessagesHandler,
   getServerInfoHandler,
   addReactionHandler,
@@ -31,7 +32,8 @@ import {
   editCategoryHandler,
   deleteCategoryHandler,
   listServersHandler,
-  searchMessagesHandler
+  searchMessagesHandler,
+  deployCommandsHandler
 } from './tools/tools.js';
 import { MCPTransport } from './transport.js';
 import { info, error } from './logger.js';
@@ -130,6 +132,11 @@ export class DiscordMCPServer {
             toolResponse = await deleteChannelHandler(args, this.toolContext);
             return toolResponse;
 
+          case "discord_edit_channel":
+            this.logClientState("before discord_edit_channel handler");
+            toolResponse = await editChannelHandler(args, this.toolContext);
+            return toolResponse;
+
           case "discord_read_messages":
             this.logClientState("before discord_read_messages handler");
             toolResponse = await readMessagesHandler(args, this.toolContext);
@@ -188,6 +195,11 @@ export class DiscordMCPServer {
           case "discord_search_messages":
             this.logClientState("before discord_search_messages handler");
             toolResponse = await searchMessagesHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_deploy_commands":
+            this.logClientState("before discord_deploy_commands handler");
+            toolResponse = await deployCommandsHandler(args, this.toolContext);
             return toolResponse;
 
           default:

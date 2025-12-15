@@ -62,6 +62,16 @@ export const DeleteChannelSchema = z.object({
     reason: z.string().optional()
 });
 
+export const EditChannelSchema = z.object({
+    channelId: z.string(),
+    parentId: z.string().optional().nullable(),
+    name: z.string().optional(),
+    topic: z.string().optional(),
+    position: z.number().optional(),
+    lockPermissions: z.boolean().optional().default(false),
+    reason: z.string().optional()
+});
+
 export const ReadMessagesSchema = z.object({
     channelId: z.string(),
     limit: z.number().min(1).max(100).optional().default(50)
@@ -150,4 +160,9 @@ export const SearchMessagesSchema = z.object({
   sortOrder: z.enum(['desc','asc']).optional(),
   limit: z.number().min(1).max(100).default(25).optional(),
   offset: z.number().min(0).default(0).optional()
+});
+
+export const DeployCommandsSchema = z.object({
+  guildId: z.string().optional(),
+  clientId: z.string().optional()
 });

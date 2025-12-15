@@ -140,6 +140,23 @@ export const toolList = [
     }
   },
   {
+    name: "discord_edit_channel",
+    description: "Edits a Discord channel - move to category, rename, change topic, or reposition",
+    inputSchema: {
+      type: "object",
+      properties: {
+        channelId: { type: "string", description: "ID of the channel to edit" },
+        parentId: { type: "string", description: "Category ID to move channel to (null to remove from category)" },
+        name: { type: "string", description: "New channel name" },
+        topic: { type: "string", description: "New channel topic" },
+        position: { type: "number", description: "New channel position" },
+        lockPermissions: { type: "boolean", description: "Whether to sync permissions with parent category (default: false)" },
+        reason: { type: "string", description: "Reason for the edit (shown in audit log)" }
+      },
+      required: ["channelId"]
+    }
+  },
+  {
     name: "discord_read_messages",
     description: "Retrieves messages from a Discord text channel with a configurable limit",
     inputSchema: {
@@ -325,6 +342,18 @@ export const toolList = [
         offset: { type: "number", description: "Number of messages to skip (for pagination)" }
       },
       required: ["guildId"]
+    }
+  },
+  {
+    name: "discord_deploy_commands",
+    description: "Deploy Discord slash commands to make them available in servers. Use guildId for instant deployment to a specific server (recommended for testing), or omit for global deployment (takes up to 1 hour).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string", description: "Optional guild ID for instant deployment to a specific server" },
+        clientId: { type: "string", description: "Optional Discord Application Client ID (uses DISCORD_CLIENT_ID env var if not provided)" }
+      },
+      required: []
     }
   }
 ]; 

@@ -4,6 +4,7 @@ import { config as dotenvConfig } from 'dotenv';
 import { DiscordMCPServer } from './server.js';
 import { StdioTransport, StreamableHttpTransport } from './transport.js';
 import { info, error } from './logger.js';
+import { setupInteractionHandler } from './slashCommands.js';
 
 // Load environment variables from .env file if exists
 dotenvConfig();
@@ -67,6 +68,15 @@ const client = new Client({
 if (config.DISCORD_TOKEN) {
     client.token = config.DISCORD_TOKEN;
 }
+
+// Setup slash command interaction handler
+setupInteractionHandler(client);
+
+// Log when bot is ready
+client.on('ready', () => {
+    info(`Bot is ready! Logged in as ${client.user?.tag}`);
+    info(`Serving ${client.guilds.cache.size} servers`);
+});
 
 // Auto-login on startup if token is available
 const autoLogin = async () => {

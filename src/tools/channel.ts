@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { ChannelType } from "discord.js";
 import { ToolContext, ToolResponse } from "./types.js";
-import { 
-  CreateTextChannelSchema, 
-  DeleteChannelSchema, 
+import {
+  CreateTextChannelSchema,
+  DeleteChannelSchema,
   ReadMessagesSchema,
   CreateCategorySchema,
   EditCategorySchema,
-  DeleteCategorySchema
+  DeleteCategorySchema,
+  EditChannelSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
 
@@ -246,13 +247,79 @@ export async function readMessagesHandler(
     })).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
 
     return {
-      content: [{ 
-        type: "text", 
+      content: [{
+        type: "text",
         text: JSON.stringify({
           channelId,
           messageCount: formattedMessages.length,
           messages: formattedMessages
-        }, null, 2) 
+        }, null, 2)
+      }]
+    };
+  } catch (error) {
+    return handleDiscordError(error);
+  }
+}
+
+// Channel edit handler - for moving channels to categories, renaming, etc.
+export async function editChannelHandler(
+  args: unknown,
+  context: ToolContext
+): Promise<ToolResponse> {
+  const { channelId, parentId, name, topic, position, lockPermissions, reason } = EditChannelSchema.parse(args);
+  try {
+    if (!context.client.isReady()) {
+      return {
+        content: [{ type: "text", text: "Discord client not logged in." }],
+        isError: true
+      };
+    }
+
+    const channel = await context.client.channels.fetch(channelId);
+    if (!channel) {
+      return {
+        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
+        isError: true
+      };
+    }
+
+    // Check if channel supports editing (guild channels)
+    if (!('edit' in channel) || !('setParent' in channel)) {
+      return {
+        content: [{ type: "text", text: `This channel type does not support editing` }],
+        isError: true
+      };
+    }
+
+    const updates: string[] = [];
+
+    // Handle parent (category) change using setParent for proper handling
+    if (parentId !== undefined) {
+      await (channel as any).setParent(parentId, {
+        lockPermissions: lockPermissions ?? false,
+        reason: reason || "Channel moved via API"
+      });
+      updates.push(parentId === null ? "removed from category" : `moved to category ${parentId}`);
+    }
+
+    // Handle other updates
+    const editOptions: any = {};
+    if (name) editOptions.name = name;
+    if (topic !== undefined) editOptions.topic = topic;
+    if (typeof position === "number") editOptions.position = position;
+    if (reason) editOptions.reason = reason;
+
+    if (Object.keys(editOptions).length > 0) {
+      await (channel as any).edit(editOptions);
+      if (name) updates.push(`renamed to "${name}"`);
+      if (topic !== undefined) updates.push("topic updated");
+      if (typeof position === "number") updates.push(`position set to ${position}`);
+    }
+
+    return {
+      content: [{
+        type: "text",
+        text: `Successfully edited channel ${channelId}: ${updates.length > 0 ? updates.join(", ") : "no changes made"}`
       }]
     };
   } catch (error) {
