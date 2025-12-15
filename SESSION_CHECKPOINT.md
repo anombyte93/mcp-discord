@@ -29,6 +29,7 @@
 | `/createchannel` | Create text channel | Manage Channels |
 | `/createcategory` | Create category | Manage Channels |
 | `/help` | Show all commands | Everyone |
+| `/status` | Bot status and uptime | Everyone |
 
 ## MCP Tools Available
 
@@ -84,6 +85,7 @@
 
 ## Next Steps
 
-1. Test `/ping` in Discord to verify interaction handler
-2. Commit all changes to git
-3. Consider global command deployment (if using in multiple servers)
+1. **Redeploy slash commands** after MCP restart to get `/status` command
+2. Test `/ping` and `/status` in Discord
+3. Push commits to remote (10 commits ahead)
+4. Consider global command deployment (if using in multiple servers)
