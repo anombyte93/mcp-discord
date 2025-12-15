@@ -1,0 +1,118 @@
+{
+  "guildId": "1375687159423696927",
+  "category": {
+    "name": "🚀 START HERE",
+    "position": 0,
+    "reason": "Onboarding category for new members"
+  },
+  "channels": [
+    {
+      "name": "welcome",
+      "type": "GUILD_TEXT",
+      "position": 0,
+      "topic": "Welcome to AI Tinkerers! Start here to learn about our community.",
+      "reason": "Welcome channel with community overview",
+      "nsfw": false
+    },
+    {
+      "name": "rules",
+      "type": "GUILD_TEXT",
+      "position": 1,
+      "topic": "Community guidelines and expectations - please read before posting",
+      "reason": "Community rules and guidelines",
+      "nsfw": false
+    },
+    {
+      "name": "role-select",
+      "type": "GUILD_TEXT",
+      "position": 2,
+      "topic": "React with emojis to choose your interests and get role badges",
+      "reason": "Self-serve role selection",
+      "nsfw": false
+    }
+  ],
+  "mcp_deployment_order": [
+    {
+      "step": 1,
+      "tool": "discord_create_category",
+      "params": {
+        "guildId": "1375687159423696927",
+        "name": "🚀 START HERE",
+        "position": 0,
+        "reason": "Onboarding infrastructure"
+      },
+      "description": "Create onboarding category at top of server"
+    },
+    {
+      "step": 2,
+      "tool": "discord_create_text_channel",
+      "params": {
+        "guildId": "1375687159423696927",
+        "name": "welcome",
+        "categoryId": "${CATEGORY_ID}",
+        "topic": "Welcome to AI Tinkerers! Start here to learn about our community.",
+        "nsfw": false,
+        "reason": "Onboarding infrastructure"
+      },
+      "description": "Create welcome channel"
+    },
+    {
+      "step": 3,
+      "tool": "discord_create_text_channel",
+      "params": {
+        "guildId": "1375687159423696927",
+        "name": "rules",
+        "categoryId": "${CATEGORY_ID}",
+        "topic": "Community guidelines and expectations - please read before posting",
+        "nsfw": false,
+        "reason": "Onboarding infrastructure"
+      },
+      "description": "Create rules channel"
+    },
+    {
+      "step": 4,
+      "tool": "discord_create_text_channel",
+      "params": {
+        "guildId": "1375687159423696927",
+        "name": "role-select",
+        "categoryId": "${CATEGORY_ID}",
+        "topic": "React with emojis to choose your interests and get role badges",
+        "nsfw": false,
+        "reason": "Onboarding infrastructure"
+      },
+      "description": "Create role-select channel for self-serve role assignment"
+    }
+  ],
+  "content_strategy": {
+    "welcome": {
+      "source": "onboarding-welcome.md",
+      "type": "markdown_with_formatting",
+      "mode": "silent",
+      "notes": "Post manually or via discord_send tool after channels created"
+    },
+    "rules": {
+      "content": "## Community Rules & Guidelines\n\n### Be Respectful\n- Treat all members with kindness and respect\n- Disagreements are fine; personal attacks are not\n- No harassment, discrimination, or hate speech\n\n### Be Constructive\n- Provide helpful feedback when critiquing projects\n- Share knowledge generously\n- If you find an error, help the person correct it\n\n### Stay On Topic\n- Use channels for their intended purpose\n- Use threads to keep conversations organized\n- Keep #general for AI/tech discussions\n\n### Share Responsibly\n- Don't share others' personal information without permission\n- Don't share API keys or credentials\n- Don't promote scams or spam\n\n### Have Fun\n- This is a community for learning and exploration\n- Celebrate wins and support each other\n- Remember we're all learning\n\n**Questions?** Ask in #general or #questions. Welcome!",
+      "type": "plain_text",
+      "mode": "silent",
+      "notes": "Post manually after rules channel created"
+    },
+    "role_select": {
+      "content": "# Interest Roles\n\nReact to choose your interests! These roles help you get notifications for relevant discussions.\n\n**Learning Level:**\n👶 Beginner\n🚀 Intermediate\n⚡ Advanced\n\n**AI Tools:**\n🤖 Claude (Anthropic)\n🟢 ChatGPT (OpenAI)\n💻 Local LLMs\n🎨 Image Generation\n⚙️ Code Assistants\n\n**Activity:**\n🛠️ Builder (create AI projects)\n📚 Learner (learning AI concepts)\n🔍 Researcher (reading papers/research)\n💬 Discusser (conversations)\n\n**Interests:**\n🏢 Business/Productivity\n🎮 Gaming\n🎨 Creative\n🔬 Science\n📊 Data\n\n*React below to get started!*",
+      "type": "plain_text",
+      "mode": "silent",
+      "notes": "Post manually, then add reactions to trigger role assignment"
+    }
+  },
+  "notes": {
+    "silent_mode": "true",
+    "description": "Channels created but welcome messages not posted automatically",
+    "next_steps": [
+      "1. Create category using discord_create_category",
+      "2. Create channels using discord_create_text_channel",
+      "3. Post welcome message to #welcome (manual or via discord_send)",
+      "4. Post rules to #rules",
+      "5. Set up role-select message with reactions",
+      "6. Test onboarding flow with new user"
+    ]
+  }
+}

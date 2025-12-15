@@ -1,5 +1,36 @@
 import { z } from "zod";
 
+/**
+ * [S2] Improvement: Discord ID validation schemas
+ * Discord Snowflake IDs are 17-20 digit strings representing 64-bit integers
+ */
+export const discordIdSchema = z.string()
+  .regex(/^\d{17,20}$/, 'Invalid Discord ID format (must be 17-20 digit snowflake)');
+
+export const optionalDiscordIdSchema = discordIdSchema.optional();
+
+/**
+ * Hex color validation for Discord embeds/roles
+ */
+export const hexColorSchema = z.string()
+  .regex(/^#?[0-9A-Fa-f]{6}$/, 'Invalid hex color (use #RRGGBB or RRGGBB format)')
+  .transform(val => val.startsWith('#') ? val : `#${val}`)
+  .optional();
+
+/**
+ * Message content with length validation
+ */
+export const messageContentSchema = z.string()
+  .min(1, 'Message cannot be empty')
+  .max(2000, 'Message exceeds 2000 character limit');
+
+/**
+ * Reason field for audit logs (512 char limit)
+ */
+export const reasonSchema = z.string()
+  .max(512, 'Reason must be 512 characters or less')
+  .optional();
+
 export const DiscordLoginSchema = z.object({
     token: z.string().optional()
 });
@@ -166,3 +197,18 @@ export const DeployCommandsSchema = z.object({
   guildId: z.string().optional(),
   clientId: z.string().optional()
 });
+
+/**
+ * [M2] Edit Message Schema
+ */
+export const EditMessageSchema = z.object({
+  channelId: discordIdSchema,
+  messageId: discordIdSchema,
+  content: messageContentSchema.optional(),
+  suppressEmbeds: z.boolean().optional()
+});
+
+/**
+ * [M1] Health Status Schema
+ */
+export const HealthStatusSchema = z.object({});

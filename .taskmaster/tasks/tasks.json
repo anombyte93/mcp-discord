@@ -1,0 +1,146 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Role System Overhaul",
+        "description": "Restructure Discord roles with 5-tier hierarchy, remove empty role entries, configure role colors and permissions for AI Tinkerers community structure",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Channel Architecture",
+        "description": "Reorganize server categories logically, consolidate redundant channels, create START HERE section for newcomers",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Community Features",
+        "description": "Add engagement channels: #introductions, #show-and-tell, #project-showcase, #wins for community building",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Bot Integration",
+        "description": "Configure welcome automation, auto-role assignment, and deploy essential slash commands for server management",
+        "details": "",
+        "testStrategy": "",
+        "status": "in_progress",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": "4.1",
+            "title": "Create #bot-commands channel",
+            "description": "Create a dedicated text channel for bot interactions in the Meta category",
+            "status": "in_progress"
+          },
+          {
+            "id": "4.2",
+            "title": "Set up webhook for notifications",
+            "description": "Create webhook for automated notifications and bot messages in #bot-commands",
+            "status": "pending"
+          },
+          {
+            "id": "4.3",
+            "title": "Document slash commands",
+            "description": "Draft comprehensive slash commands documentation with usage examples (save to file)",
+            "status": "pending"
+          },
+          {
+            "id": "4.4",
+            "title": "Configure bot message handlers",
+            "description": "Set up handlers for bot responses and command feedback messages",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Onboarding Flow",
+        "description": "Create welcome channel with rules, design getting-started guide, implement role self-assignment system",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Content Strategy",
+        "description": "Plan AI news curation for #ai-feeds, set up weekly tool spotlights, organize resource channels with curated content",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Event System",
+        "description": "Create #events channel, set up event roles, design meetup coordination system for community gatherings",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Moderation Tools",
+        "description": "Configure automod rules, create mod-only channels, set up logging for server activity and moderation actions",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "Analytics & Metrics",
+        "description": "Create #server-stats channel, design engagement tracking, set up weekly community reports",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Archive & Migration",
+        "description": "Export Equinum College content to markdown archives, archive legacy channels, clean up old content while preserving valuable resources",
+        "details": "",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-12-15T18:26:01.990Z",
+      "description": "Default tasks context",
+      "updated": "2025-12-15T18:26:11.031Z"
+    }
+  }
+}

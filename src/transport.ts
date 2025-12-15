@@ -2,40 +2,20 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import express, { Request, Response } from "express";
-import { toolList } from './toolList.js';
-import {
-  createToolContext,
-  loginHandler,
-  sendMessageHandler,
-  getForumChannelsHandler,
-  createForumPostHandler,
-  getForumPostHandler,
-  replyToForumHandler,
-  deleteForumPostHandler,
-  createTextChannelHandler,
-  deleteChannelHandler,
-  readMessagesHandler,
-  getServerInfoHandler,
-  addReactionHandler,
-  addMultipleReactionsHandler,
-  removeReactionHandler,
-  deleteMessageHandler,
-  createWebhookHandler,
-  sendWebhookMessageHandler,
-  editWebhookHandler,
-  deleteWebhookHandler,
-  editCategoryHandler,
-  createCategoryHandler,
-  deleteCategoryHandler,
-  listServersHandler,
-  searchMessagesHandler   
-} from './tools/tools.js';
+import { createToolContext } from './tools/tools.js';
 import { Client, GatewayIntentBits } from "discord.js";
-import { info, error } from './logger.js';
+import { info, error, warn } from './logger.js';
+import { createHttpAuthMiddleware } from './httpAuth.js';
 
 export interface MCPTransport {
     start(server: Server): Promise<void>;
     stop(): Promise<void>;
+}
+
+export interface StreamableHttpTransportOptions {
+    port?: number;
+    authToken?: string;
+    authHeader?: string;
 }
 
 export class StdioTransport implements MCPTransport {
@@ -61,12 +41,31 @@ export class StreamableHttpTransport implements MCPTransport {
     private transport: StreamableHTTPServerTransport | null = null;
     private toolContext: ReturnType<typeof createToolContext> | null = null;
     private sessionId: string = '';
+    private readonly authToken?: string;
+    private readonly authHeader: string;
+    private readonly port: number;
 
-    constructor(private port: number = 8080) {
+    constructor(options: number | StreamableHttpTransportOptions = 8080) {
+        const normalized = typeof options === 'number'
+            ? { port: options }
+            : options;
+
+        this.port = normalized.port ?? 8080;
+        this.authToken = normalized.authToken;
+        this.authHeader = normalized.authHeader || 'authorization';
         this.app = express();
         this.app.use(express.json());
         this.sessionId = `session_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
         info(`Created HTTP transport with session ID: ${this.sessionId}`);
+        if (this.authToken) {
+            info(`HTTP authentication enabled using header "${this.authHeader}"`);
+        } else {
+            warn('HTTP transport started without authentication; set HTTP_AUTH_TOKEN to secure it');
+        }
+        this.app.use(createHttpAuthMiddleware({
+            token: this.authToken,
+            headerName: this.authHeader
+        }));
     }
 
     async start(server: Server): Promise<void> {

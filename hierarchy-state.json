@@ -1,0 +1,35 @@
+{
+  "level": 0,
+  "id": "L0-AI-Tinkerers-Discord-20251216",
+  "parent_id": null,
+  "goal": "Make AI Tinkerers Perth the best Discord server ever with 5-hour autonomous execution",
+  "phase": "initializing",
+  "complexity_score": 10,
+  "config": {
+    "maxDepth": 4,
+    "workerThreshold": 6,
+    "targetRuntime": "5 hours",
+    "costStrategy": "codex-cli-deepseek-priority",
+    "silentMode": true
+  },
+  "domains": [
+    {"id": "D1", "name": "Role System Overhaul", "complexity": 8},
+    {"id": "D2", "name": "Channel Architecture", "complexity": 9},
+    {"id": "D3", "name": "Community Features", "complexity": 8},
+    {"id": "D4", "name": "Bot Integration", "complexity": 7},
+    {"id": "D5", "name": "Onboarding Flow", "complexity": 8},
+    {"id": "D6", "name": "Content Strategy", "complexity": 7},
+    {"id": "D7", "name": "Event System", "complexity": 7},
+    {"id": "D8", "name": "Moderation Tools", "complexity": 6},
+    {"id": "D9", "name": "Analytics & Metrics", "complexity": 6},
+    {"id": "D10", "name": "Archive & Migration", "complexity": 7}
+  ],
+  "children": [],
+  "metrics": {
+    "started_at": "2025-12-16T09:00:00+08:00",
+    "total_orchestrators": 0,
+    "total_workers": 0,
+    "completed": 0,
+    "target_end": "2025-12-16T14:00:00+08:00"
+  }
+}

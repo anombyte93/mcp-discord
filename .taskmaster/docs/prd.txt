@@ -1,0 +1,1472 @@
+# Product Requirements Document: AI Tinkerers Perth Discord Transformation
+
+## Project Overview
+
+Transform the AI Tinkerers Perth Discord server from its legacy Equinum College structure into a thriving community hub for AI enthusiasts, makers, and learners. The server will serve as the premier Perth-based Discord community for AI exploration, project collaboration, and knowledge sharing.
+
+**Project Code:** AI-TINKERERS-TRANSFORM
+**Target Launch:** Q1 2025
+**Guild ID:** 1375687159423696927
+**Technical Platform:** Discord MCP Server (Node.js + TypeScript + discord.js)
+
+## Vision Statement
+
+Create the most welcoming, engaging, and valuable AI community Discord server in Perth - where students, professionals, and hobbyists can explore AI tools, share projects, learn together, and build lasting connections.
+
+## Goals and Success Metrics
+
+### Primary Goals
+1. **Community Growth:** Increase active member engagement by 300% within 3 months
+2. **Content Quality:** Establish regular flow of high-quality AI content and discussions
+3. **Retention:** Achieve 60%+ monthly active member retention rate
+4. **Onboarding:** Get new members engaged within first 48 hours (first message posted)
+5. **Alumni Bridge:** Successfully transition Equinum graduates while welcoming new community members
+
+### Success Metrics
+- **Engagement:** 50+ messages/day average across channels
+- **Active Members:** 100+ weekly active users within 6 months
+- **Events:** 2+ community events per month
+- **Projects:** 10+ member projects showcased monthly
+- **Retention:** <20% monthly churn rate
+- **Onboarding:** 70%+ of new members complete intro flow
+
+## User Personas
+
+### 1. The AI Explorer (Primary)
+**Name:** Sarah, 24, Marketing Professional
+- Curious about AI tools for work and personal projects
+- No formal CS background but eager to learn
+- Wants practical tutorials and friendly community
+- Needs: Beginner-friendly resources, project ideas, mentorship
+
+### 2. The Tinkerer (Primary)
+**Name:** Marcus, 32, Software Developer
+- Experiments with AI models, APIs, and frameworks
+- Builds side projects and prototypes
+- Wants to share discoveries and get feedback
+- Needs: Technical discussions, collaboration opportunities, showcase platform
+
+### 3. The Equinum Alumni (Secondary)
+**Name:** Jessica, 19, Former Student
+- Completed RuneScape education program at Equinum
+- Interested in staying connected with community
+- May pursue AI/tech career paths
+- Needs: Recognition for background, continued learning opportunities, networking
+
+### 4. The Educator (Secondary)
+**Name:** David, 45, University Lecturer
+- Teaches AI/ML courses in Perth
+- Looking for real-world examples and student resources
+- Wants to contribute knowledge and mentor
+- Needs: Platform to share expertise, connect with learners, stay current
+
+### 5. The Student (Tertiary)
+**Name:** Alex, 21, Computer Science Student
+- Currently studying AI/ML at university
+- Needs practical experience beyond coursework
+- Wants study groups and career guidance
+- Needs: Peer support, project collaboration, industry connections
+
+## Technical Constraints
+
+### Must Use Discord MCP Tools
+- All automation via `discord_*` MCP tool suite
+- Silent execution (no console alerts/notifications)
+- Leverage existing 25+ MCP tools for server management
+- Use slash commands for admin operations
+
+### Performance Requirements
+- Channel operations must complete within 5 seconds
+- Bulk operations (role assignments, channel moves) must handle 100+ items
+- Bot response time <2 seconds for interactive commands
+- Search operations must support 10,000+ messages
+
+### Data & Privacy
+- Never expose student personal data in archives
+- Comply with Discord ToS and community guidelines
+- Audit log all moderation actions
+- Secure storage for sensitive configuration
+
+### Integration Points
+- Claude MCP bot (primary automation)
+- Potential future: calendar integration, analytics dashboards
+- Must maintain compatibility with mobile Discord clients
+
+---
+
+## DOMAIN 1: Role System Overhaul
+
+### Overview
+Create a clear, meaningful role hierarchy that recognizes community members' backgrounds and contributions while maintaining simplicity and discoverability.
+
+### Current State
+- Inconsistent role naming ("new role", empty entries)
+- No distinction for Equinum alumni
+- Missing contributor/mentor recognition tiers
+
+### Target State
+- Clean 5-tier role system with clear progression
+- Visual distinction via colors and icons
+- Auto-assignable community roles
+
+### Feature Requirements
+
+#### FR-1.1: Core Member Roles
+**Priority:** P0 (Must Have)
+
+Create and configure:
+- **@AI Tinkerer** (Main member role)
+  - Color: Purple (#9B59B6)
+  - Auto-assigned on intro completion
+  - Permissions: Standard member access
+  - Badge: 🔧
+
+- **@Equinum Alumni** (Legacy recognition)
+  - Color: Gold (#F1C40F)
+  - Manual assignment via verification
+  - Permissions: Same as AI Tinkerer + alumni channel access
+  - Badge: 🎓
+  - Exclusive access to #alumni-lounge
+
+- **@Contributor** (Active community members)
+  - Color: Green (#2ECC71)
+  - Earned via: 50+ messages, 10+ reactions, 1 project shared
+  - Permissions: Create events, pin messages
+  - Badge: ⭐
+
+- **@Mentor** (Experienced helpers)
+  - Color: Blue (#3498DB)
+  - Application-based or moderator nomination
+  - Permissions: Manage threads, timeout users (24hr max)
+  - Badge: 🧙
+
+- **@Moderator** (Server staff)
+  - Color: Red (#E74C3C)
+  - Admin-assigned
+  - Full moderation permissions
+  - Badge: 🛡️
+
+#### FR-1.2: Interest Tags (Self-Assignable)
+**Priority:** P1 (Should Have)
+
+Create lightweight interest roles for discoverability:
+- @ComfyUI
+- @LLM-Explorer
+- @Python-ML
+- @CreativeAI (image/video generation)
+- @VoiceAI
+- @AgenticAI
+
+Each tag:
+- Color: Gray (#95A5A6)
+- No special permissions
+- Toggleable via /role-select command
+
+#### FR-1.3: Cleanup Old Roles
+**Priority:** P0 (Must Have)
+
+Delete or archive:
+- All empty "new role" entries
+- Unused legacy roles from Equinum structure
+- Document deletions in changelog
+
+#### FR-1.4: Role Assignment Automation
+**Priority:** P1 (Should Have)
+
+Implement:
+- Auto-assign @AI Tinkerer on #introductions first message
+- Track contribution metrics for @Contributor eligibility
+- Notify users when eligible for role upgrades
+- `/role-info` command to explain role system
+
+### Acceptance Criteria
+- [ ] All 5 core roles created with correct colors and permissions
+- [ ] 6+ interest tags available for self-assignment
+- [ ] Zero empty or "new role" entries in role list
+- [ ] Role hierarchy displays correctly (Moderator > Mentor > Contributor > AI Tinkerer)
+- [ ] Auto-assignment triggers on intro message
+- [ ] Role descriptions visible in server settings
+
+### Technical Notes
+- Use `discord_create_role()` for role creation
+- Use `discord_edit_role()` for permissions/colors
+- Use `discord_delete_role()` for cleanup
+- Store role assignment logic in bot code (not MCP tools)
+
+---
+
+## DOMAIN 2: Channel Architecture
+
+### Overview
+Redesign server navigation with logical category grouping, eliminate redundancy, and optimize for both discovery and focused discussions.
+
+### Current State
+- Legacy Equinum categories (education-focused)
+- Scattered channels without clear purpose
+- Poor discoverability of key resources
+
+### Target State
+- 6 main categories with clear themes
+- No duplicate/overlapping channels
+- Prominent Claude Hub positioning
+- Mobile-friendly navigation
+
+### Feature Requirements
+
+#### FR-2.1: Category Structure
+**Priority:** P0 (Must Have)
+
+Create 6 main categories:
+
+**1. 🎯 START HERE**
+- Position: Top of server
+- Channels:
+  - #welcome (read-only, rules + getting started)
+  - #introductions (members introduce themselves)
+  - #announcements (server updates, events)
+  - #roles (self-assign interest tags)
+
+**2. 💬 COMMUNITY**
+- Channels:
+  - #general-chat
+  - #off-topic
+  - #show-and-tell (share AI experiments)
+  - #project-showcase (polished projects)
+  - #wins (celebrate achievements)
+
+**3. 🤖 CLAUDE HUB** (existing, keep prominent)
+- Current structure maintained
+- Position: Below Community
+
+**4. 🧠 AI DISCUSSIONS**
+- Channels:
+  - #tools-and-techniques
+  - #model-releases
+  - #prompting-strategies
+  - #local-ai (Ollama, LM Studio)
+  - #agent-workflows
+
+**5. 📚 RESOURCES**
+- Channels:
+  - #ai-feeds (curated news/articles)
+  - #learning-resources
+  - #tool-spotlight (weekly tool deep-dives)
+  - #datasets-and-models
+
+**6. 🎓 EQUINUM ALUMNI** (archived legacy content)
+- Position: Bottom of server
+- Channels:
+  - #alumni-lounge (chat for graduates)
+  - #equinum-archive (exported content, read-only)
+- Visible only to @Equinum Alumni role
+
+#### FR-2.2: Channel Consolidation
+**Priority:** P0 (Must Have)
+
+Merge/delete redundant channels:
+- Audit all existing channels
+- Merge overlapping topics (e.g., multiple general chats)
+- Archive inactive channels with <10 messages in 30 days
+- Document consolidation decisions
+
+#### FR-2.3: Forum Channels
+**Priority:** P1 (Should Have)
+
+Convert to forum format for better organization:
+- #project-showcase → Forum with tags (ComfyUI, Agents, Creative, etc.)
+- #tools-and-techniques → Forum with tags (Tutorial, Review, Help Needed)
+
+Benefits: Better threading, reduced noise in chat channels
+
+#### FR-2.4: Voice Channels
+**Priority:** P2 (Nice to Have)
+
+Create category: **🎙️ VOICE**
+- General Hangout
+- Coworking Session
+- Workshop Room (for events)
+
+#### FR-2.5: Channel Descriptions & Topics
+**Priority:** P1 (Should Have)
+
+Every channel must have:
+- Clear topic explaining purpose
+- Example of good content
+- Emoji prefix for visual scanning
+
+Example topic:
+```
+Share your AI experiments and work-in-progress! Code snippets, screenshots, funny outputs welcome. 🧪
+```
+
+### Acceptance Criteria
+- [ ] All 6 main categories created and positioned correctly
+- [ ] Channel count reduced by 30% (consolidation)
+- [ ] Every channel has description + emoji
+- [ ] Forum channels configured with appropriate tags
+- [ ] Mobile navigation tested and optimized
+- [ ] Claude Hub remains easily discoverable (top 3 categories)
+
+### Technical Notes
+- Use `discord_create_category()` for structure
+- Use `discord_edit_channel()` to move channels between categories
+- Use `discord_delete_channel()` for cleanup
+- Test on mobile client before finalizing
+
+---
+
+## DOMAIN 3: Community Features
+
+### Overview
+Build engagement mechanisms that encourage members to participate, share, and connect beyond passive consumption.
+
+### Current State
+- No structured intro process
+- Limited project sharing
+- No celebration/recognition culture
+
+### Target State
+- Smooth onboarding with intro prompts
+- Active project sharing with feedback loops
+- Regular community celebrations
+
+### Feature Requirements
+
+#### FR-3.1: Enhanced Introductions Channel
+**Priority:** P0 (Must Have)
+
+Configure #introductions:
+- Pinned template message with prompts:
+  ```
+  👋 Welcome to AI Tinkerers Perth! Introduce yourself:
+
+  - What brings you to the AI space?
+  - Current favorite AI tool or project?
+  - What do you hope to learn or build?
+  - Perth local or remote member?
+
+  (Reply with answers to auto-unlock channels!)
+  ```
+- Auto-react with 👋 on new intros
+- Auto-assign @AI Tinkerer role on first message
+- Moderator welcome replies within 24hrs
+
+#### FR-3.2: Show and Tell Channel
+**Priority:** P0 (Must Have)
+
+Create #show-and-tell for WIP sharing:
+- Encourage screenshots, code snippets, "I tried X and got Y"
+- Auto-react with 🔥, 💡, 😂 (quick feedback)
+- Weekly highlight: Pin best posts
+- Low barrier to entry (messy experiments welcome)
+
+#### FR-3.3: Project Showcase (Forum)
+**Priority:** P1 (Should Have)
+
+Convert to forum with structure:
+- Require: Project title, description, tech used, learnings
+- Tags: ComfyUI, Agents, Creative, Tools, Educational
+- Moderator review for quality (filter low-effort)
+- Monthly "Project of the Month" voted by community
+
+#### FR-3.4: Wins Channel
+**Priority:** P1 (Should Have)
+
+Create #wins for celebrating achievements:
+- First API call success
+- Model fine-tuning completion
+- Job offers, hackathon wins
+- Learning milestones
+- Auto-react with 🎉
+- Weekly summary: Pin top wins
+
+#### FR-3.5: Community Challenges
+**Priority:** P2 (Nice to Have)
+
+Monthly themed challenges:
+- Example: "Build something with Claude API in 48 hours"
+- Dedicated thread in #show-and-tell
+- Small prizes or recognition
+- Showcase all submissions
+
+#### FR-3.6: Feedback Loops
+**Priority:** P1 (Should Have)
+
+Implement reaction-based feedback:
+- 🔥 = "This is awesome"
+- 💡 = "Interesting idea"
+- 🤔 = "Tell me more"
+- 🛠️ = "Let me help with this"
+
+Auto-suggest: "React to give quick feedback!"
+
+### Acceptance Criteria
+- [ ] #introductions has pinned template + auto-role assignment
+- [ ] #show-and-tell active with 5+ posts/week
+- [ ] #project-showcase configured as forum with tags
+- [ ] #wins channel created with auto-reactions
+- [ ] Feedback reaction system documented and promoted
+- [ ] At least 1 community challenge launched in first month
+
+### Technical Notes
+- Use `discord_send()` for pinned templates
+- Use `discord_add_reaction()` for auto-reactions
+- Use `discord_create_forum_post()` for showcase structure
+- Store challenge state in bot database
+
+---
+
+## DOMAIN 4: Bot Integration (Claude MCP)
+
+### Overview
+Leverage Claude MCP bot to automate moderation, enhance onboarding, provide utility commands, and create delightful member experiences.
+
+### Current State
+- 25+ MCP tools available but underutilized
+- 9 slash commands deployed
+- No automated welcome flow
+- Limited interactive features
+
+### Target State
+- Seamless auto-moderation
+- Proactive member engagement
+- Rich command library for utilities
+- Stats and insights on demand
+
+### Feature Requirements
+
+#### FR-4.1: Welcome Automation
+**Priority:** P0 (Must Have)
+
+Trigger on member join:
+1. Send DM with welcome message:
+   ```
+   Welcome to AI Tinkerers Perth! 🎉
+
+   Get started:
+   1. Read the rules in #welcome
+   2. Introduce yourself in #introductions
+   3. Assign yourself interest roles in #roles
+   4. Jump into #general-chat!
+
+   Need help? Mention @Moderator
+   ```
+2. Post to #welcome: "[Member] just joined! 👋"
+3. Assign provisional role (full access after intro)
+
+#### FR-4.2: Auto-Role Assignment
+**Priority:** P0 (Must Have)
+
+Automate role progression:
+- First message in #introductions → @AI Tinkerer role
+- 50+ messages + 1 month member → Eligible for @Contributor (notify user)
+- Track metrics: message count, reactions given, projects shared
+
+#### FR-4.3: Slash Command Library
+**Priority:** P1 (Should Have)
+
+Implement member-facing commands:
+- `/info` - Server stats and info
+- `/search [query]` - Search messages across server
+- `/roles` - View role system and requirements
+- `/events` - Upcoming community events
+- `/feedback [message]` - Submit anonymous feedback
+- `/project [title]` - Create project showcase thread
+
+Admin commands:
+- `/audit [user]` - View member activity
+- `/announce [message]` - Post to #announcements
+- `/stats` - Detailed server analytics
+
+#### FR-4.4: Auto-Moderation Rules
+**Priority:** P1 (Should Have)
+
+Implement via bot logic:
+- Spam detection: 5+ identical messages in 10 seconds → auto-delete + warning
+- Link filtering: Require account age >7 days to post links
+- Mass mention prevention: Limit @mentions to 5 per message
+- Caps lock detection: >70% caps → gentle nudge
+- Raid protection: Pause invites if 10+ joins in 60 seconds
+
+#### FR-4.5: Scheduled Tasks
+**Priority:** P2 (Nice to Have)
+
+Automate recurring actions:
+- Daily: Post "Daily AI News" digest in #ai-feeds
+- Weekly: Pin top posts in #show-and-tell
+- Monthly: Post community stats to #server-stats
+- Quarterly: Purge inactive member warnings
+
+#### FR-4.6: Interactive Features
+**Priority:** P2 (Nice to Have)
+
+Build engagement tools:
+- AI fact trivia bot (daily question in #general-chat)
+- Project voting system (monthly showcase winner)
+- Resource recommendation engine (suggest channels based on activity)
+
+### Acceptance Criteria
+- [ ] Welcome DM sent to all new members
+- [ ] Auto-role assignment working for @AI Tinkerer
+- [ ] 5+ slash commands deployed and functional
+- [ ] Auto-mod catches spam and mass mentions
+- [ ] Weekly stats posted automatically
+- [ ] At least 1 interactive feature live (trivia or voting)
+
+### Technical Notes
+- Use `discord_send()` for DMs and channel messages
+- Use `discord_assign_role()` for automation
+- Deploy commands via `discord_deploy_commands()`
+- Use `discord_search_messages()` for search command
+- Store auto-mod thresholds in config file
+
+---
+
+## DOMAIN 5: Onboarding Flow
+
+### Overview
+Design a frictionless journey from "just joined" to "active contributor" that educates, engages, and retains new members.
+
+### Current State
+- No structured onboarding
+- Rules unclear or missing
+- New members unsure where to start
+
+### Target State
+- Clear 3-step onboarding (rules → intro → explore)
+- Self-guided with bot assistance
+- 70%+ completion rate within 48 hours
+
+### Feature Requirements
+
+#### FR-5.1: Welcome Channel (Read-Only)
+**Priority:** P0 (Must Have)
+
+Create #welcome as entry point:
+- **Message 1: Server Purpose**
+  ```
+  🤖 Welcome to AI Tinkerers Perth
+
+  This is a community for AI enthusiasts, makers, and learners in Perth and beyond.
+
+  We explore AI tools, share projects, and learn together.
+  Whether you're a beginner or expert, you're welcome here!
+  ```
+
+- **Message 2: Server Rules**
+  ```
+  📜 Community Guidelines
+
+  1. Be respectful and inclusive
+  2. Share knowledge freely
+  3. No self-promotion without contributing first
+  4. Keep discussions in appropriate channels
+  5. Ask before DMing members
+  6. No illegal content or harassment
+
+  Breaking rules = warning → timeout → ban
+  ```
+
+- **Message 3: Getting Started**
+  ```
+  🚀 Get Started in 3 Steps
+
+  1️⃣ Read the rules above
+  2️⃣ Introduce yourself in #introductions
+  3️⃣ Assign interest tags in #roles
+
+  Then explore channels and jump into discussions!
+  ```
+
+#### FR-5.2: Role Selection System
+**Priority:** P0 (Must Have)
+
+Create #roles channel:
+- Bot message with reaction-based role assignment:
+  ```
+  🏷️ Choose Your Interests (click reactions below)
+
+  🖼️ = @ComfyUI (image generation tools)
+  🧠 = @LLM-Explorer (language models)
+  🐍 = @Python-ML (coding ML projects)
+  🎨 = @CreativeAI (art, video, music)
+  🎙️ = @VoiceAI (speech, TTS, transcription)
+  🤖 = @AgenticAI (autonomous agents, workflows)
+  ```
+- Auto-assign/remove roles on reaction add/remove
+
+#### FR-5.3: Progressive Access
+**Priority:** P2 (Nice to Have)
+
+Gate access to reduce overwhelm:
+- New members see: #welcome, #introductions, #roles only
+- After intro posted: Unlock all public channels
+- After 7 days + 10 messages: Unlock voice channels
+
+Benefits: Forces engagement, reduces lurkers
+
+#### FR-5.4: Onboarding Checklist Bot
+**Priority:** P2 (Nice to Have)
+
+Track completion via DM:
+```
+Your Onboarding Progress:
+✅ Joined server
+✅ Read rules
+⬜ Introduced yourself in #introductions
+⬜ Selected interest roles
+
+Complete all steps to unlock full access!
+```
+
+Update checklist as user progresses.
+
+#### FR-5.5: New Member Spotlight
+**Priority:** P1 (Should Have)
+
+Weekly feature in #general-chat:
+```
+📣 New Members This Week
+
+Welcome @Sarah, @Marcus, @Alex!
+
+Check out their intros in #introductions and say hi! 👋
+```
+
+Builds community connection.
+
+### Acceptance Criteria
+- [ ] #welcome channel created with 3 core messages pinned
+- [ ] #roles channel configured with reaction-based assignment
+- [ ] Onboarding completion rate tracked (target 70%+)
+- [ ] New member spotlight posted weekly
+- [ ] Average time to first message <24 hours
+
+### Technical Notes
+- Use `discord_send()` for pinned messages
+- Use `discord_add_multiple_reactions()` for role selection
+- Use `discord_assign_role()` on reaction events
+- Track onboarding metrics in bot database
+
+---
+
+## DOMAIN 6: Content Strategy
+
+### Overview
+Establish consistent, high-quality content flows that educate, inspire, and spark discussions without overwhelming members.
+
+### Current State
+- No regular content cadence
+- Empty channels (no content strategy)
+- Unclear content ownership
+
+### Target State
+- Daily curated AI news
+- Weekly tool spotlights
+- Monthly learning themes
+- Clear content ownership (bot + moderators)
+
+### Feature Requirements
+
+#### FR-6.1: AI Feeds Channel (Automated)
+**Priority:** P1 (Should Have)
+
+Create #ai-feeds for curated news:
+- **Daily digest** (posted 9am AWST):
+  ```
+  📰 AI News - [Date]
+
+  🔥 Top Story: [Headline + link]
+  🚀 Releases: [New models, tools]
+  📚 Reads: [Articles, papers]
+  💬 Discussion: What caught your eye?
+  ```
+- Sources: Reddit r/MachineLearning, HuggingFace, OpenAI, Anthropic
+- Bot aggregates via API, moderator curates selection
+- Auto-thread for discussions on each story
+
+#### FR-6.2: Tool Spotlight Series
+**Priority:** P1 (Should Have)
+
+Weekly deep-dive in #tool-spotlight:
+- **Every Monday** (posted 6pm AWST):
+  ```
+  🔦 Tool Spotlight: [Tool Name]
+
+  What: [One-line description]
+  Why: [Use cases]
+  How: [Quick start guide]
+  Resources: [Docs, tutorials]
+
+  💬 Have you used [Tool]? Share your experience!
+  ```
+- Rotating focus: ComfyUI nodes, LangChain features, new APIs
+- Community submissions welcome (DM moderator)
+
+#### FR-6.3: Learning Resources Hub
+**Priority:** P1 (Should Have)
+
+Organize #learning-resources with categories:
+- Pinned index message:
+  ```
+  📚 Learning Resources by Topic
+
+  🟣 Beginners: [Thread link]
+  🔵 Prompt Engineering: [Thread link]
+  🟢 Local Models: [Thread link]
+  🟡 Fine-Tuning: [Thread link]
+  🔴 Agent Workflows: [Thread link]
+
+  Add resources via /submit-resource
+  ```
+- Each thread: Curated list of courses, docs, videos
+- Community voting on quality
+
+#### FR-6.4: Monthly Learning Theme
+**Priority:** P2 (Nice to Have)
+
+Focus server on a topic each month:
+- Example themes:
+  - January: "Prompt Engineering Mastery"
+  - February: "Local AI Setup (Ollama + ComfyUI)"
+  - March: "Building AI Agents"
+- Activities:
+  - Kick-off post in #announcements
+  - Themed challenges in #show-and-tell
+  - Resource spotlight on theme
+  - End-of-month showcase
+
+#### FR-6.5: Datasets & Models Channel
+**Priority:** P2 (Nice to Have)
+
+Create #datasets-and-models:
+- Share findings: New models on HuggingFace, useful datasets
+- Format:
+  ```
+  🤖 [Model/Dataset Name]
+
+  Type: [Text/Image/Audio/etc]
+  Size: [Parameters/rows]
+  License: [Open source/commercial]
+  Link: [URL]
+  Notes: [What makes this interesting]
+  ```
+- Auto-tag with model type for filtering
+
+#### FR-6.6: Content Calendar
+**Priority:** P1 (Should Have)
+
+Document recurring content in #announcements:
+```
+📅 Content Schedule
+
+Daily: AI News digest (9am)
+Weekly: Tool Spotlight (Mon 6pm), New Member Spotlight (Fri)
+Monthly: Learning theme kick-off (1st), Project showcase voting (last week)
+```
+
+### Acceptance Criteria
+- [ ] Daily AI news posted consistently for 2 weeks
+- [ ] 4 tool spotlights completed in first month
+- [ ] Learning resources hub organized with 5+ threads
+- [ ] First monthly theme launched with engagement metrics
+- [ ] Content calendar documented and visible to members
+
+### Technical Notes
+- Use `discord_send()` for scheduled posts
+- Use scheduled tasks (cron) for automation
+- Store content submissions in bot database
+- Use `discord_create_forum_post()` for resource threads
+
+---
+
+## DOMAIN 7: Event System
+
+### Overview
+Build infrastructure for hosting virtual events, meetups, workshops, and hackathons that bring the community together.
+
+### Current State
+- No event coordination
+- No calendar integration
+- Ad-hoc announcements
+
+### Target State
+- Dedicated events channel with calendar
+- Event roles for notifications
+- Structured event templates
+- Post-event recaps
+
+### Feature Requirements
+
+#### FR-7.1: Events Channel
+**Priority:** P1 (Should Have)
+
+Create #events in START HERE category:
+- Pinned calendar message (updated weekly):
+  ```
+  📅 Upcoming Events
+
+  🗓️ [Date] - [Event Name]
+     Time: [Time AWST]
+     Where: [Voice/External]
+     RSVP: React with ✅
+
+  🗓️ [Next event...]
+
+  Want notifications? Get @Event-Alerts role in #roles
+  ```
+- Event threads for each event (discussion)
+
+#### FR-7.2: Event Role System
+**Priority:** P1 (Should Have)
+
+Create event-specific roles:
+- @Event-Alerts (self-assign, ping on new events)
+- @Workshop-Host (given to event leaders)
+- Event-specific roles (e.g., @Hackathon-Jan-2025)
+
+#### FR-7.3: Event Templates
+**Priority:** P1 (Should Have)
+
+Standardize event announcements:
+
+**Workshop Template:**
+```
+🎓 Workshop: [Title]
+
+📅 Date: [Date & Time AWST]
+🎙️ Where: [Voice channel or external link]
+👤 Host: [Name + background]
+📝 Topics: [What we'll cover]
+🎯 Prerequisites: [Required knowledge/tools]
+⏱️ Duration: [Estimated time]
+
+RSVP: React with ✅ (max [N] participants)
+```
+
+**Meetup Template:**
+```
+☕ Perth AI Tinkerers Meetup
+
+📍 Location: [Cafe/venue]
+📅 Date & Time: [Date, Time]
+🎯 Format: [Casual chat/show-and-tell/workshop]
+💬 RSVP: React + comment if coming
+
+First time? Read meetup guide: [Link]
+```
+
+**Hackathon Template:**
+```
+🏆 Hackathon: [Theme]
+
+⏰ Dates: [Start] - [End]
+🎯 Challenge: [Build X using Y]
+🏅 Prizes: [Recognition/small prizes]
+📋 Rules: [Link to detailed rules]
+
+Sign up: [Form link]
+Role: @Hackathon-[Month] (auto-assigned on signup)
+```
+
+#### FR-7.4: Voice Channel for Events
+**Priority:** P1 (Should Have)
+
+Create **Workshop Room** voice channel:
+- Permissions: Only @Workshop-Host can speak initially
+- Stage-like setup for presentations
+- Attendees can request to speak
+- Record sessions (with permission) for archive
+
+#### FR-7.5: Post-Event Recaps
+**Priority:** P1 (Should Have)
+
+Automate recap posting in #events:
+```
+📸 Recap: [Event Name]
+
+🎉 Attendance: [N] members
+⭐ Highlights:
+  - [Key takeaway 1]
+  - [Key takeaway 2]
+🔗 Resources: [Slides, code, recording]
+💬 Feedback: [Summary of post-event reactions]
+
+Thanks to @Host and everyone who joined!
+```
+
+#### FR-7.6: External Calendar Integration
+**Priority:** P2 (Nice to Have)
+
+Integrate with Google Calendar:
+- Public calendar: "AI Tinkerers Perth Events"
+- Auto-sync from #events channel
+- iCal link for personal calendar import
+
+### Acceptance Criteria
+- [ ] #events channel created with pinned calendar
+- [ ] Event roles configured and self-assignable
+- [ ] 3 event templates documented and used
+- [ ] Workshop Room voice channel configured
+- [ ] First event hosted with 10+ attendees
+- [ ] Post-event recap posted within 24 hours
+
+### Technical Notes
+- Use `discord_send()` for event announcements
+- Use `discord_create_voice_channel()` for Workshop Room
+- Track RSVPs via reaction counts
+- Store event data in bot database for calendar sync
+
+---
+
+## DOMAIN 8: Moderation Tools
+
+### Overview
+Establish clear guidelines, transparent moderation processes, and automated tools to maintain a safe, respectful, and productive community.
+
+### Current State
+- No documented moderation policy
+- No mod-only channels
+- Manual moderation with no logging
+
+### Target State
+- Public community guidelines
+- Private mod channels for coordination
+- Automated logging and alerts
+- Escalation procedures
+
+### Feature Requirements
+
+#### FR-8.1: Community Guidelines (Public)
+**Priority:** P0 (Must Have)
+
+Publish in #welcome and as pinned resource:
+```
+📜 AI Tinkerers Perth - Community Guidelines
+
+🤝 Core Values
+- Respect and inclusivity
+- Knowledge sharing
+- Constructive feedback
+- Privacy and consent
+
+✅ Encouraged Behaviors
+- Ask questions (no "stupid questions" here)
+- Share work-in-progress
+- Help others learn
+- Credit sources and collaborators
+
+❌ Prohibited Behaviors
+- Harassment, discrimination, hate speech
+- Spam, self-promotion without contribution
+- Sharing others' private work without permission
+- Illegal content (piracy, exploits, etc.)
+
+⚖️ Enforcement
+1st offense: Warning (DM)
+2nd offense: 24-hour timeout
+3rd offense: 7-day timeout
+Severe violations: Immediate ban
+
+📨 Appeals: DM @Moderator with context
+```
+
+#### FR-8.2: Mod-Only Channels
+**Priority:** P0 (Must Have)
+
+Create category: **🛡️ MODERATION** (visible only to @Moderator)
+- #mod-chat (coordination, questions)
+- #mod-logs (auto-generated action logs)
+- #mod-reports (member reports, flagged content)
+
+#### FR-8.3: Automated Logging
+**Priority:** P0 (Must Have)
+
+Log to #mod-logs:
+- Member joins/leaves
+- Role changes
+- Message deletions (with content snapshot)
+- Timeouts/bans issued
+- Channel edits (name, permissions)
+
+Format:
+```
+[Timestamp] [Action] [Actor] → [Target]
+Details: [Context]
+```
+
+#### FR-8.4: AutoMod Rules
+**Priority:** P1 (Should Have)
+
+Implement via Discord AutoMod + bot:
+- **Spam Detection:**
+  - 5+ identical messages in 10s → delete + warn
+  - 10+ messages in 30s → auto-timeout 10 minutes
+
+- **Link Filtering:**
+  - Account age <7 days → require manual approval for links
+  - Blacklist known spam domains
+
+- **Mass Mentions:**
+  - >5 @mentions in single message → block + warn
+  - @everyone restricted to @Moderator only
+
+- **Caps Lock:**
+  - >70% caps → gentle "indoor voice" reply
+
+- **Slur Filter:**
+  - Maintain private list of prohibited terms
+  - Auto-delete + timeout on match
+
+#### FR-8.5: Reporting System
+**Priority:** P1 (Should Have)
+
+Member reporting via command:
+```
+/report @user [reason]
+```
+- Creates entry in #mod-reports
+- Notifies online moderators
+- Logs conversation context (last 10 messages)
+- Anonymous to reporter (visible to mods only)
+
+#### FR-8.6: Timeout & Ban Procedures
+**Priority:** P1 (Should Have)
+
+Standardize moderation actions:
+
+**Timeout Workflow:**
+1. Moderator uses `/timeout @user [duration] [reason]`
+2. Bot DMs user: "You've been timed out for [duration]. Reason: [reason]. Review guidelines in #welcome."
+3. Logs to #mod-logs
+4. Auto-removes timeout at expiration
+
+**Ban Workflow:**
+1. Moderator uses `/ban @user [reason]`
+2. Bot DMs user: "You've been banned from AI Tinkerers Perth. Reason: [reason]. Appeals: [email]"
+3. Logs to #mod-logs with full context
+4. Option to delete message history (Y/N prompt)
+
+#### FR-8.7: Moderator Training Guide
+**Priority:** P2 (Nice to Have)
+
+Document in #mod-chat pinned message:
+- Escalation procedures (when to warn vs timeout vs ban)
+- Tone guidelines (firm but respectful)
+- Edge cases (what to do if unsure)
+- Mental health resources (if member in crisis)
+
+### Acceptance Criteria
+- [ ] Community guidelines published and visible in #welcome
+- [ ] Mod-only category created with 3 channels
+- [ ] Auto-logging working for 5+ event types
+- [ ] AutoMod catches spam and mass mentions in testing
+- [ ] `/report` command functional with mod notifications
+- [ ] Timeout/ban procedures documented and tested
+
+### Technical Notes
+- Use `discord_timeout_member()` for timeouts
+- Use `discord_ban_user()` for bans
+- Use `discord_get_audit_logs()` for logging
+- Store moderation actions in bot database for analytics
+
+---
+
+## DOMAIN 9: Analytics & Metrics
+
+### Overview
+Track server health, member engagement, and content performance to make data-driven decisions and demonstrate community value.
+
+### Current State
+- No analytics dashboard
+- No visibility into engagement trends
+- Manual counting for stats
+
+### Target State
+- Public #server-stats channel
+- Private analytics dashboard for mods
+- Weekly automated reports
+
+### Feature Requirements
+
+#### FR-9.1: Server Stats Channel (Public)
+**Priority:** P1 (Should Have)
+
+Create #server-stats in RESOURCES category:
+- Auto-updated weekly message:
+  ```
+  📊 AI Tinkerers Perth - Weekly Stats
+  Week of [Date]
+
+  👥 Members: [Total] (+[Growth] this week)
+  💬 Messages: [Count] ([Average]/day)
+  📈 Active Members: [7-day active] ([%] of total)
+  ⭐ Top Contributors: [List top 3 message count]
+  🔥 Hottest Channel: #[channel] ([N] messages)
+  🎯 Projects Shared: [Count]
+  🎉 New Joins: [Count]
+
+  Growth trend: [Up/Down/Flat] [%]
+  ```
+
+#### FR-9.2: Engagement Metrics Dashboard
+**Priority:** P1 (Should Have)
+
+Track and display (mod-only):
+- **Daily Active Users (DAU):** Members with 1+ message/day
+- **Weekly Active Users (WAU):** Members with 1+ message/week
+- **Monthly Active Users (MAU):** Members with 1+ message/month
+- **Retention Rate:** % of members active 30 days post-join
+- **Churn Rate:** % of members inactive for 60+ days
+
+Visualize with bot-generated charts.
+
+#### FR-9.3: Channel Performance Metrics
+**Priority:** P1 (Should Have)
+
+Per-channel analytics:
+- Message count (total, daily avg)
+- Unique participants
+- Engagement rate (members posting / total members)
+- Peak activity times
+- Sentiment analysis (positive/neutral/negative ratio)
+
+Use to identify:
+- Dead channels (candidates for archival)
+- Thriving channels (model for others)
+- Optimal posting times
+
+#### FR-9.4: Content Performance Tracking
+**Priority:** P2 (Nice to Have)
+
+Measure engagement on content types:
+- AI news digest: Reaction count, thread replies
+- Tool spotlights: Views, reactions, follow-up questions
+- Project showcases: Votes, comments
+- Events: RSVP rate, attendance rate
+
+Optimize based on what resonates.
+
+#### FR-9.5: Member Journey Analytics
+**Priority:** P2 (Nice to Have)
+
+Track onboarding funnel:
+```
+Join → Intro → Role Selection → First Message → 7-Day Retention
+100%    [%]      [%]              [%]            [%]
+```
+
+Identify drop-off points and optimize.
+
+#### FR-9.6: Weekly Report Automation
+**Priority:** P1 (Should Have)
+
+Auto-post to #server-stats every Monday:
+```
+📈 Weekly Report - [Date Range]
+
+🎯 Highlights
+- [Standout metric or achievement]
+- [Notable member contribution]
+- [Milestone reached]
+
+📊 By the Numbers
+- Messages: [N] ([+/-% vs last week])
+- Active Members: [N]
+- New Projects: [N]
+- Event Attendance: [N]
+
+💡 Insight: [One observation about trends]
+
+Full dashboard: [Link for mods]
+```
+
+### Acceptance Criteria
+- [ ] #server-stats channel created and auto-updated weekly
+- [ ] Engagement metrics tracked (DAU/WAU/MAU)
+- [ ] Channel performance analytics available to moderators
+- [ ] First weekly report posted with insights
+- [ ] Dashboard identifies 2+ actionable insights in first month
+
+### Technical Notes
+- Use `discord_search_messages()` for message counting
+- Use `discord_get_server_info()` for member counts
+- Store metrics in time-series database (InfluxDB or SQLite)
+- Generate charts with Chart.js or matplotlib
+
+---
+
+## DOMAIN 10: Archive & Migration
+
+### Overview
+Responsibly preserve Equinum College legacy content while transitioning server identity to AI Tinkerers Perth.
+
+### Current State
+- Equinum categories and channels active
+- No content export process
+- Alumni may lose access to history
+
+### Target State
+- Equinum content exported to searchable markdown
+- Legacy channels archived (read-only or hidden)
+- Alumni maintain connection via dedicated space
+
+### Feature Requirements
+
+#### FR-10.1: Content Export Strategy
+**Priority:** P0 (Must Have)
+
+Export Equinum Archive category:
+- Target channels:
+  - #equinum-announcements
+  - #student-showcase
+  - #rs-education
+  - Any other historical channels
+
+- Export format: Markdown files organized by channel
+  ```
+  archives/equinum/
+    announcements/
+      2024-01-15_welcome.md
+      2024-02-20_graduation.md
+    showcase/
+      project_001_player_trading.md
+    education/
+      lesson_001_varrock.md
+  ```
+
+- Metadata preserved:
+  - Author, timestamp, reactions, replies
+  - Attachments (download and reference)
+
+#### FR-10.2: Export Automation
+**Priority:** P0 (Must Have)
+
+Build export script using MCP tools:
+```bash
+# Pseudocode
+for channel in equinum_channels:
+    messages = discord_read_messages(channel, limit=all)
+    export_to_markdown(messages, output_dir)
+    download_attachments(messages, assets_dir)
+```
+
+Features:
+- Progress logging
+- Resume on failure
+- Duplicate detection
+- Index generation (searchable ToC)
+
+#### FR-10.3: Archive Index & Search
+**Priority:** P1 (Should Have)
+
+Create master index in #equinum-archive:
+```
+📚 Equinum College Archive
+
+This category contains exported content from the Equinum College Discord (2023-2024).
+
+Browse by category:
+- 📢 Announcements: [Link to markdown]
+- 🎓 Student Showcases: [Link to markdown]
+- 📖 Education Lessons: [Link to markdown]
+
+Search: Use Ctrl+F or /archive-search [query]
+```
+
+Implement `/archive-search` command:
+- Searches markdown files
+- Returns relevant excerpts with context
+- Links to full document
+
+#### FR-10.4: Alumni Lounge Channel
+**Priority:** P1 (Should Have)
+
+Create #alumni-lounge (visible only to @Equinum Alumni):
+- Private chat space for graduates
+- Share updates, stay connected
+- Pinned message:
+  ```
+  🎓 Equinum Alumni Lounge
+
+  Welcome, graduates! This is your space to:
+  - Catch up with former classmates
+  - Share what you're up to now
+  - Access archived content from #equinum-archive
+
+  Want to help current AI Tinkerers? Consider the @Mentor role!
+  ```
+
+#### FR-10.5: Legacy Content Archival
+**Priority:** P0 (Must Have)
+
+After export completion:
+- Option A (Recommended): Hide Equinum Archive category
+  - Visible only to @Equinum Alumni + @Moderator
+  - Preserves content in Discord (no data loss)
+  - Reduces clutter for new members
+
+- Option B: Delete channels after export
+  - Saves server slots
+  - Rely entirely on markdown exports
+  - Less reversible
+
+**Decision:** Implement Option A (safer, alumni still have access)
+
+#### FR-10.6: Migration Communication Plan
+**Priority:** P1 (Should Have)
+
+Timeline and announcements:
+
+**Week 1:**
+- Announce migration in #announcements
+- Explain export process and timeline
+- Invite alumni to claim @Equinum Alumni role
+
+**Week 2:**
+- Begin export process
+- Post progress updates
+- Test archive search functionality
+
+**Week 3:**
+- Complete export
+- Hide legacy channels
+- Publish archive index
+- Celebrate transition to AI Tinkerers identity
+
+#### FR-10.7: Data Retention Policy
+**Priority:** P2 (Nice to Have)
+
+Document in server rules:
+```
+📦 Data Retention Policy
+
+- Active channels: Indefinite retention
+- Archived channels: Retained for 2 years, then purged
+- Exports: Stored permanently (markdown + attachments)
+- Personal data: Removed on request (GDPR compliance)
+
+Request data deletion: /delete-my-data
+```
+
+### Acceptance Criteria
+- [ ] All Equinum channels exported to markdown (100% coverage)
+- [ ] Archive index published in #equinum-archive
+- [ ] `/archive-search` command functional
+- [ ] #alumni-lounge created and accessible to graduates
+- [ ] Legacy channels hidden (visible to alumni only)
+- [ ] Migration announced and completed without member complaints
+- [ ] Zero data loss confirmed
+
+### Technical Notes
+- Use `discord_read_messages()` with pagination for full export
+- Use `discord_search_messages()` for archive search backend
+- Store exports in Git repo (version control)
+- Backup exports to cloud storage (Dropbox, Google Drive)
+
+---
+
+## Success Criteria (Project-Wide)
+
+### MVP Launch Checklist (Week 1-2)
+- [ ] Role system overhauled (Domain 1)
+- [ ] Channel architecture redesigned (Domain 2)
+- [ ] Welcome flow functional (Domain 5)
+- [ ] Community guidelines published (Domain 8)
+- [ ] Equinum content exported (Domain 10)
+
+### Full Launch Checklist (Week 3-4)
+- [ ] All 10 domains at P0 (Must Have) status
+- [ ] 5+ P1 (Should Have) features implemented
+- [ ] First community event hosted
+- [ ] 20+ active members posting weekly
+- [ ] Zero critical bugs
+
+### 3-Month Success Metrics
+- [ ] 100+ total members
+- [ ] 50+ weekly active members
+- [ ] 40+ messages/day average
+- [ ] 10+ projects showcased
+- [ ] 5+ events completed
+- [ ] <20% monthly churn
+- [ ] 4+ active @Contributors
+- [ ] 2+ active @Mentors
+
+---
+
+## Technical Implementation Plan
+
+### Phase 1: Foundation (Week 1)
+1. Domain 1: Role system overhaul
+2. Domain 8: Community guidelines + mod tools
+3. Domain 10: Export Equinum content
+
+### Phase 2: Structure (Week 2)
+4. Domain 2: Channel architecture redesign
+5. Domain 5: Onboarding flow implementation
+6. Domain 4: Bot automation (welcome, auto-roles)
+
+### Phase 3: Engagement (Week 3)
+7. Domain 3: Community features (showcase, wins)
+8. Domain 6: Content strategy (feeds, spotlights)
+9. Domain 9: Analytics setup
+
+### Phase 4: Events (Week 4)
+10. Domain 7: Event system launch
+11. First community event hosted
+12. Full launch announcement
+
+### Ongoing
+- Monitor metrics weekly
+- Iterate based on feedback
+- Add P2 features as capacity allows
+
+---
+
+## Risk Management
+
+### High-Risk Items
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Low adoption (members don't engage) | Project fails | Strong onboarding, valuable content, early events |
+| Spam/trolling attacks | Community trust damaged | Robust automod, active moderation, raid protection |
+| Equinum alumni feel excluded | Lose core community | Dedicated alumni space, clear communication |
+| Bot downtime during migration | Poor first impression | Test thoroughly, staged rollout, rollback plan |
+| Content export data loss | Legal/trust issues | Multiple backups, verification steps, manual review |
+
+### Medium-Risk Items
+- Moderator burnout (overload)
+  - Mitigation: Recruit 3+ mods, automate repetitive tasks
+- Event planning complexity
+  - Mitigation: Use templates, assign event coordinators
+- Server costs (Nitro for emoji/features)
+  - Mitigation: Evaluate free alternatives, community donations if needed
+
+---
+
+## Appendix
+
+### Glossary
+- **MCP:** Model Context Protocol (bot framework)
+- **Guild:** Discord server
+- **Channel:** Text/voice chat within server
+- **Category:** Grouping of channels
+- **Role:** Permission/identity label for members
+- **Thread:** Sub-conversation within channel
+
+### Reference Links
+- Discord MCP Tools: `src/toolList.ts`
+- Slash Commands: `src/slashCommands.ts`
+- Project Plan: `AI_TINKERERS_PROJECT.md`
+- Session Checkpoint: `SESSION_CHECKPOINT.md`
+
+### Contact
+- Project Lead: [Your Name]
+- Discord: AI Tinkerers Perth (#1375687159423696927)
+- GitHub: [Repo URL if applicable]
+
+---
+
+**Document Version:** 1.0
+**Last Updated:** 2025-12-16
+**Status:** Ready for TaskMaster Parsing

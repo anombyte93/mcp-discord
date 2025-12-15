@@ -52,6 +52,20 @@ const config = {
         }
         // Default port for MCP
         return 8080;
+    })(),
+    HTTP_AUTH_TOKEN: (() => {
+        const tokenIndex = process.argv.indexOf('--auth-token');
+        if (tokenIndex !== -1 && tokenIndex + 1 < process.argv.length) {
+            return process.argv[tokenIndex + 1];
+        }
+        return process.env.HTTP_AUTH_TOKEN || process.env.MCP_HTTP_AUTH_TOKEN || null;
+    })(),
+    HTTP_AUTH_HEADER: (() => {
+        const headerIndex = process.argv.indexOf('--auth-header');
+        if (headerIndex !== -1 && headerIndex + 1 < process.argv.length) {
+            return process.argv[headerIndex + 1];
+        }
+        return process.env.HTTP_AUTH_HEADER || 'authorization';
     })()
 };
 
@@ -102,7 +116,11 @@ const initializeTransport = () => {
     switch (config.TRANSPORT.toLowerCase()) {
         case 'http':
             info(`Initializing HTTP transport on 0.0.0.0:${config.HTTP_PORT}`);
-            return new StreamableHttpTransport(config.HTTP_PORT);
+            return new StreamableHttpTransport({
+                port: config.HTTP_PORT,
+                authToken: config.HTTP_AUTH_TOKEN || undefined,
+                authHeader: config.HTTP_AUTH_HEADER
+            });
         case 'stdio':
             info('Initializing stdio transport');
             return new StdioTransport();
