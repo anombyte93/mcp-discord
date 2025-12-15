@@ -2,18 +2,21 @@
 
 **Last Updated:** 2025-12-15 AWST
 **Branch:** main
-**Status:** ✅ Slash commands deployed and working
+**Status:** ✅ AI Tinkerers migration COMPLETE
+**Project Focus:** AI Tinkerers - Perth community server
 
 ## Completed This Session
 
-### 1. Discord Server Reorganization
-- ✅ Moved 29 emoji channels to 11 RS-themed categories
-- ✅ Deleted 25 channels without emojis
-- ✅ Fixed Unicode rendering issues (︱ → -)
-- ✅ Final structure: 29 text + 1 voice + 11 categories
+### 1. AI Tinkerers Server Migration (COMPLETE)
+- ✅ Exported 8 Equinum channels to `archives/equinum/` markdown files
+- ✅ Created 7 new categories (Welcome, AI Tools, Projects, Learning, Community, Meta, Admin Dev)
+- ✅ Created 20 new text channels + 1 voice channel
+- ✅ Deleted 24 old Equinum/legacy channels
+- ✅ Deleted 5 old categories (Information, Text Channels, Voice Channels, Online Class Resources, In Person Class Resources)
+- ✅ Posted welcome message with channel guide
 
-### 2. Slash Commands Deployment
-- ✅ Deployed 8 slash commands to RuneDev guild (1375687159423696927)
+### 2. Slash Commands Deployment (Previous Session)
+- ✅ Deployed 9 slash commands to AI Tinkerers guild (1341591609858330736)
 - ✅ Commands available immediately (guild-specific deployment)
 - ✅ Bot auto-detected clientId from logged-in session
 
@@ -51,21 +54,19 @@
 | `discord_search_messages` | Search messages |
 | ... and more |
 
-## Server Structure (RuneDev)
+## Server Structure (AI Tinkerers - Perth)
 
 | Category | Channels |
 |----------|----------|
-| 🧠 Claude Command Center | 6 channels |
-| 🏰 Lumbridge | 2 channels |
-| 🧙 Varrock West Bank | 1 voice |
-| ⚒️ Dwarven Mines | 3 channels |
-| 🎯 Slayer Tower | 1 channel |
-| 🌲 Forestry Camp | 4 channels |
-| 🔮 Runecrafting Labs | 1 channel |
-| ⚔️ Wilderness | 4 channels |
-| 📚 Varrock Library | 3 channels |
-| 🏦 Grand Exchange | 3 channels |
-| 🔐 Dark Sanctum | 2 channels |
+| Welcome | announcements, welcome, introductions |
+| AI Tools | claude, chatgpt, local-llms, image-gen, code-assistants |
+| Projects | showcase, work-in-progress, ideas, code-help |
+| Learning | resources, papers, questions |
+| Community | general, events, off-topic, voice-lounge |
+| Meta | bot-commands, feedback |
+| Admin Dev | dev-testing |
+
+**Total: 21 text + 1 voice + 7 categories = 29 channels**
 
 ## Test Results
 
@@ -83,9 +84,63 @@
 - 68 tests passing
 - Ready to commit: slash commands feature + deployment
 
+## AI Tinkerers Migration (COMPLETE)
+
+### Project Files
+- `AI_TINKERERS_PROJECT.md` - Main project planning
+- `NEW_SERVER_STRUCTURE.md` - Discord restructure plan
+- `CLAUDE.md` - Project context for AI assistance
+- `archives/equinum/` - 8 archived Equinum channel exports:
+  - `24-19-class-recordings.md` - Class recording links
+  - `24-19-class-resources.md` - AWS IAM, security tools, penetration testing
+  - `24-19-webinar-resources.md` - Webinar resources
+  - `24-19-zoom-chat-logs.md` - Zoom chat archives
+  - `25c-resources.md` - 2025 class resources
+  - `25e-resources.md` - Evening class resources
+  - `in-class-content.md` - In-person class content
+  - `index.md` - Archive index
+
+### Archive Summary
+- **Total messages archived:** ~800+ across 8 channels
+- **Key content preserved:** AWS IAM tutorials, penetration testing guides, SSH persistence tutorials, PostgreSQL course materials, Docker/Wazuh deployment guides
+- **Sensitive data excluded:** No student names, emails, or credentials in archives
+
+## RuneDev Server Migration (COMPLETE - 2025-12-15)
+
+**Guild ID:** 1375687159423696927
+
+### Changes Made
+- ✅ Renamed 8 categories from RS-theme to clean names:
+  - Claude Command Center → **Claude Hub**
+  - Lumbridge → **Community**
+  - Varrock West Bank → **Voice**
+  - Dwarven Mines → **Development**
+  - Forestry Camp → **AI Tools**
+  - Wilderness → **Security**
+  - Varrock Library → **Learning**
+  - Grand Exchange → **Resources**
+- ✅ Deleted 3 empty categories (Slayer Tower, Runecrafting Labs, Dark Sanctum)
+- ✅ Renamed 23 channels (removed emojis, clean lowercase-hyphen format)
+- ✅ Deleted 6 empty/off-topic channels
+
+### RuneDev Final Structure
+| Category | Channels |
+|----------|----------|
+| Claude Hub | notifications, ideas, project-status, research, tasks, shipped |
+| Community | general |
+| AI Tools | prompts, ai-projects, bots-scripts, ai-feeds |
+| Security | security, vuln-research, osint |
+| Learning | teaching, learning-logs, resources |
+| Resources | news, industry, tool-spotlight |
+| Development | git, code-snippets, debug |
+| Voice | voice-lounge |
+
+**Final Count:** 8 categories, 23 text + 1 voice = 32 total
+
 ## Next Steps
 
-1. **Redeploy slash commands** after MCP restart to get `/status` command
-2. Test `/ping` and `/status` in Discord
-3. Push commits to remote (10 commits ahead)
-4. Consider global command deployment (if using in multiple servers)
+1. **Announce migration** - Post in #announcements about the new structure
+2. **Populate #resources** - Add curated AI learning materials
+3. **Deploy slash commands** - Run `discord_deploy_commands` for AI Tinkerers guild
+4. **Share archive links** - Make external docs accessible via GitHub or hosting
+5. **Rename RuneDev server** - Consider renaming to match AI Tinkerers theme
