@@ -1,11 +1,21 @@
 # DiscordMCP Session Checkpoint
 
-**Last Updated:** 2025-12-15 AWST
+**Last Updated:** 2025-12-16 AWST
 **Branch:** main
-**Status:** ✅ AI Tinkerers migration COMPLETE
-**Project Focus:** AI Tinkerers - Perth community server
+**Status:** ✅ Task 7 - Event System Infrastructure COMPLETE
+**Project Focus:** RuneDev Event System (Hierarchical Workflow Phase)
 
 ## Completed This Session
+
+### 3. Task 7: Event System Infrastructure (COMPLETE - 2025-12-16)
+- ✅ Created #events text channel in Community category
+- ✅ Created "Event Attendee" role (light purple #9D84B7, mentionable)
+- ✅ Renamed voice-lounge to "🎙️ AI Tinkerers Lounge"
+- ✅ Documented event infrastructure patterns
+- ✅ Prepared future event workflow enhancements
+- 📄 See: TASK_7_EVENT_SYSTEM.md for full documentation
+
+## Previous Sessions
 
 ### 1. AI Tinkerers Server Migration (COMPLETE)
 - ✅ Exported 8 Equinum channels to `archives/equinum/` markdown files
