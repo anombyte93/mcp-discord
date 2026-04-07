@@ -820,6 +820,157 @@ export const toolList = [
       required: []
     }
   },
+  // [C1] Message Components — Buttons
+  {
+    name: "discord_send_buttons",
+    description: "Send a message with interactive button components. Returns the message ID for use with discord_await_interaction. Buttons are split into ActionRows (max 5 per row, max 25 total).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        channelId: { type: "string", description: "ID of the channel to send to" },
+        content: { type: "string", description: "Message text content (1-2000 chars)" },
+        buttons: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              label: { type: "string", description: "Button text label (1-80 chars)" },
+              customId: { type: "string", description: "Unique identifier returned on click (1-100 chars)" },
+              style: { type: "string", enum: ["primary", "secondary", "success", "danger", "link"], description: "Button style (default: primary). Link buttons require url instead of customId." },
+              emoji: { type: "string", description: "Optional emoji to display on button" },
+              url: { type: "string", description: "URL for link-style buttons only" },
+              disabled: { type: "boolean", description: "Whether the button is disabled" }
+            },
+            required: ["label", "customId"]
+          },
+          description: "Array of buttons (1-25)"
+        },
+        replyToMessageId: { type: "string", description: "Optional message ID to reply to" }
+      },
+      required: ["channelId", "content", "buttons"]
+    }
+  },
+  // [C2] Message Components — Select Menu
+  {
+    name: "discord_send_select_menu",
+    description: "Send a message with an interactive dropdown select menu. Returns the message ID for use with discord_await_interaction.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        channelId: { type: "string", description: "ID of the channel to send to" },
+        content: { type: "string", description: "Message text content (1-2000 chars)" },
+        customId: { type: "string", description: "Unique identifier for the select menu (1-100 chars)" },
+        placeholder: { type: "string", description: "Placeholder text when nothing is selected (max 150 chars)" },
+        options: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              label: { type: "string", description: "Option display text" },
+              value: { type: "string", description: "Value returned when selected" },
+              description: { type: "string", description: "Optional description under the label" },
+              emoji: { type: "string", description: "Optional emoji before the label" },
+              default: { type: "boolean", description: "Whether this option is pre-selected" }
+            },
+            required: ["label", "value"]
+          },
+          description: "Dropdown options (1-25)"
+        },
+        minValues: { type: "number", description: "Minimum selections required (0-25)" },
+        maxValues: { type: "number", description: "Maximum selections allowed (1-25)" },
+        replyToMessageId: { type: "string", description: "Optional message ID to reply to" }
+      },
+      required: ["channelId", "content", "customId", "options"]
+    }
+  },
+  // [C3] Await Interaction
+  {
+    name: "discord_await_interaction",
+    description: "Wait for a user to click a button or select a menu option on a message. Blocks until interaction received or timeout. Returns the custom_id, user info, and selected values.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        channelId: { type: "string", description: "ID of the channel containing the message" },
+        messageId: { type: "string", description: "ID of the message with components to watch" },
+        timeoutSeconds: { type: "number", description: "Seconds to wait before timeout (1-300, default: 60)", minimum: 1, maximum: 300 },
+        customIds: { type: "array", items: { type: "string" }, description: "Optional: only listen for these specific custom_ids" }
+      },
+      required: ["channelId", "messageId"]
+    }
+  },
+  // [C4] Update Message with Components
+  {
+    name: "discord_update_message",
+    description: "Update a message's content and/or components. Use to disable buttons after click, change labels, or remove components entirely.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        channelId: { type: "string", description: "ID of the channel containing the message" },
+        messageId: { type: "string", description: "ID of the message to update" },
+        content: { type: "string", description: "New message content (1-2000 chars)" },
+        buttons: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              label: { type: "string" },
+              customId: { type: "string" },
+              style: { type: "string", enum: ["primary", "secondary", "success", "danger", "link"] },
+              emoji: { type: "string" },
+              url: { type: "string" },
+              disabled: { type: "boolean" }
+            },
+            required: ["label", "customId"]
+          },
+          description: "New button components (replaces existing)"
+        },
+        removeComponents: { type: "boolean", description: "Set true to remove all components from the message" }
+      },
+      required: ["channelId", "messageId"]
+    }
+  },
+  // [O1] OAuth2 — Generate Authorization URL
+  {
+    name: "discord_oauth_url",
+    description: "Generate a Discord OAuth2 authorization URL for user login. Returns a URL the user can visit to authorize your app.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        clientId: { type: "string", description: "Discord Application Client ID (uses DISCORD_CLIENT_ID env if not provided)" },
+        redirectUri: { type: "string", description: "Redirect URI registered in Discord Developer Portal" },
+        scopes: { type: "array", items: { type: "string" }, description: "OAuth2 scopes (default: ['identify']). Common: identify, email, guilds, guilds.join" },
+        state: { type: "string", description: "Optional state parameter for CSRF protection" }
+      },
+      required: ["redirectUri"]
+    }
+  },
+  // [O2] OAuth2 — Exchange Code for Token
+  {
+    name: "discord_oauth_callback",
+    description: "Exchange an OAuth2 authorization code for access and refresh tokens. Call after user authorizes via the OAuth URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        code: { type: "string", description: "Authorization code from the callback URL" },
+        clientId: { type: "string", description: "Discord Application Client ID (uses DISCORD_CLIENT_ID env if not provided)" },
+        clientSecret: { type: "string", description: "Discord Application Client Secret (uses DISCORD_CLIENT_SECRET env if not provided)" },
+        redirectUri: { type: "string", description: "Same redirect URI used in the authorization URL" }
+      },
+      required: ["code", "redirectUri"]
+    }
+  },
+  // [O3] OAuth2 — Get Authenticated User
+  {
+    name: "discord_get_user",
+    description: "Get Discord user information using an OAuth2 access token. Returns user ID, username, avatar, discriminator, etc.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        accessToken: { type: "string", description: "OAuth2 access token obtained from discord_oauth_callback" }
+      },
+      required: ["accessToken"]
+    }
+  },
   // [A1] Analytics Infrastructure
   {
     name: "discord_initialize_analytics",

@@ -66,6 +66,17 @@ import {
 } from './tools/tools.js';
 import { getHealthStatusHandler } from './tools/health.js';
 import { editMessageHandler } from './tools/message.js';
+import {
+  sendButtonsHandler,
+  sendSelectMenuHandler,
+  awaitInteractionHandler,
+  updateMessageHandler
+} from './tools/components.js';
+import {
+  oauthUrlHandler,
+  oauthCallbackHandler,
+  getUserHandler
+} from './tools/oauth.js';
 
 /**
  * Register all Discord MCP tool handlers
@@ -156,6 +167,17 @@ export function initializeHandlers(): void {
     'discord_schedule_announcement': scheduleAnnouncementHandler,
     'discord_cancel_scheduled': cancelScheduledHandler,
     'discord_list_scheduled': listScheduledHandler,
+
+    // Message Components (buttons, select menus, interactions)
+    'discord_send_buttons': sendButtonsHandler,
+    'discord_send_select_menu': sendSelectMenuHandler,
+    'discord_await_interaction': awaitInteractionHandler,
+    'discord_update_message': updateMessageHandler,
+
+    // OAuth2 Authentication
+    'discord_oauth_url': oauthUrlHandler,
+    'discord_oauth_callback': oauthCallbackHandler,
+    'discord_get_user': getUserHandler,
 
     // Analytics & Metrics (Task 9) - TODO: Re-enable when analytics handlers are complete
     // 'discord_initialize_analytics': initializeAnalyticsHandler,
