@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-import { Client, GatewayIntentBits } from "discord.js";
+import { Client } from "discord.js";
 import { config as dotenvConfig } from 'dotenv';
 import { DiscordMCPServer } from './server.js';
 import { StdioTransport, StreamableHttpTransport } from './transport.js';
-import { info, error } from './logger.js';
-import { setupInteractionHandler } from './slashCommands.js';
+import { info, error, warn } from './logger.js';
 
 // Load environment variables from .env file if exists
 dotenvConfig();
@@ -69,47 +68,21 @@ const config = {
     })()
 };
 
-// Create Discord client
+// Create Discord client in REST-only mode (no gateway WebSocket).
+// Multiple MCP instances share the same bot token — only phone-bridge
+// should hold the single gateway connection Discord allows per token.
 const client = new Client({
-    intents: [
-        GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent
-    ]
+    intents: []  // No gateway intents — REST-only mode
 });
 
-// Save token to client for login handler
+// Set token for REST API calls without opening a gateway connection.
+// client.login() opens a WebSocket — we deliberately skip it.
 if (config.DISCORD_TOKEN) {
     client.token = config.DISCORD_TOKEN;
+    info('Discord token set for REST-only operation (no gateway connection)');
+} else {
+    warn('No Discord token found — REST API calls will fail');
 }
-
-// Setup slash command interaction handler
-setupInteractionHandler(client);
-
-// Log when bot is ready
-client.on('ready', () => {
-    info(`Bot is ready! Logged in as ${client.user?.tag}`);
-    info(`Serving ${client.guilds.cache.size} servers`);
-});
-
-// Auto-login on startup if token is available
-const autoLogin = async () => {
-    const token = config.DISCORD_TOKEN;
-    if (token) {
-        try {
-            await client.login(token);
-            info('Successfully logged in to Discord');
-        } catch (err: any) {
-            if (typeof err.message === 'string' && err.message.includes('Privileged intent provided is not enabled or whitelisted')) {
-                error('Login failed: One or more privileged intents are not enabled in the Discord Developer Portal. Please enable the required intents.');
-            } else {
-                error('Auto-login failed: ' + String(err));
-            }
-        }
-    } else {
-        info("No Discord token found in config, skipping auto-login");
-    }
-};
 
 // Initialize transport based on configuration
 const initializeTransport = () => {
@@ -129,9 +102,6 @@ const initializeTransport = () => {
             return new StdioTransport();
     }
 };
-
-// Start auto-login process
-await autoLogin();
 
 // Create and start MCP server with selected transport
 const transport = initializeTransport();

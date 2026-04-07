@@ -4,11 +4,14 @@
  */
 
 import { z } from 'zod';
+import { createRequire } from 'node:module';
 import { ToolContext, ToolResponse } from './types.js';
 import { getRateLimitManager } from '../rateLimiter.js';
 import { formatErrorResponse } from '../errors.js';
 
 const healthSchema = z.object({});
+const require = createRequire(import.meta.url);
+const discordJsVersion = require('discord.js').version as string;
 
 /**
  * Get comprehensive health and status information about the bot
@@ -31,7 +34,7 @@ export async function getHealthStatusHandler(
 
     // Build health report
     const health = {
-      status: client.isReady() ? 'healthy' : 'unhealthy',
+      status: client.token ? 'healthy' : 'unhealthy',
       timestamp: new Date().toISOString(),
       uptime: {
         process: process.uptime(),
@@ -41,7 +44,8 @@ export async function getHealthStatusHandler(
         id: client.user?.id ?? null,
         tag: client.user?.tag ?? null,
         ready: client.isReady(),
-        ping: client.ws.ping
+        ping: client.ws?.ping ?? null,
+        mode: 'rest-only'
       },
       cache: {
         guilds: client.guilds.cache.size,
@@ -58,7 +62,7 @@ export async function getHealthStatusHandler(
       },
       versions: {
         node: process.version,
-        discordjs: require('discord.js').version
+        discordjs: discordJsVersion
       }
     };
 

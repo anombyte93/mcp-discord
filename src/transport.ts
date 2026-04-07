@@ -3,7 +3,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import express, { Request, Response } from "express";
 import { createToolContext } from './tools/tools.js';
-import { Client, GatewayIntentBits } from "discord.js";
+import { Client } from "discord.js";
 import { info, error, warn } from './logger.js';
 import { createHttpAuthMiddleware } from './httpAuth.js';
 
@@ -94,14 +94,9 @@ export class StreamableHttpTransport implements MCPTransport {
                 this.toolContext = createToolContext(client);
                 info('Tool context initialized with Discord client');
             } else {
-                info('Creating new Discord client for transport');
+                info('Creating new Discord client for transport (REST-only)');
                 const newClient = new Client({
-                    intents: [
-                        GatewayIntentBits.Guilds,
-                        GatewayIntentBits.GuildMessages,
-                        GatewayIntentBits.MessageContent,
-                        GatewayIntentBits.GuildMessageReactions
-                    ]
+                    intents: []  // REST-only — no gateway connection
                 });
                 this.toolContext = createToolContext(newClient);
                 info('Tool context initialized with new Discord client');
