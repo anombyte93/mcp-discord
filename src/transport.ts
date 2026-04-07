@@ -2,8 +2,6 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import express, { Request, Response } from "express";
-import { createToolContext } from './tools/tools.js';
-import { Client } from "discord.js";
 import { info, error, warn } from './logger.js';
 import { createHttpAuthMiddleware } from './httpAuth.js';
 
@@ -39,7 +37,6 @@ export class StreamableHttpTransport implements MCPTransport {
     private server: Server | null = null;
     private httpServer: any = null;
     private transport: StreamableHTTPServerTransport | null = null;
-    private toolContext: ReturnType<typeof createToolContext> | null = null;
     private sessionId: string = '';
     private readonly authToken?: string;
     private readonly authHeader: string;
@@ -70,44 +67,13 @@ export class StreamableHttpTransport implements MCPTransport {
 
     async start(server: Server): Promise<void> {
         this.server = server;
-        info('Starting HTTP transport with server: ' + String(!!this.server));
-        
-        // Try to get client from the DiscordMCPServer instance
-        if (server) {
-            const anyServer = server as any;
-            let client: Client | undefined;
-            
-            if (anyServer._context?.client) {
-                client = anyServer._context.client;
-                info('Found client in server._context');
-            } 
-            else if (anyServer.client instanceof Client) {
-                client = anyServer.client;
-                info('Found client directly on server object');
-            }
-            else if (anyServer._parent?.client instanceof Client) {
-                client = anyServer._parent.client;
-                info('Found client in server._parent');
-            }
-            
-            if (client) {
-                this.toolContext = createToolContext(client);
-                info('Tool context initialized with Discord client');
-            } else {
-                info('Creating new Discord client for transport (REST-only)');
-                const newClient = new Client({
-                    intents: []  // REST-only — no gateway connection
-                });
-                this.toolContext = createToolContext(newClient);
-                info('Tool context initialized with new Discord client');
-            }
-        }
-        
+        info('Starting HTTP transport');
+
         // Create transport
         this.transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined // stateless
         });
-        
+
         // Connect the transport
         await this.server.connect(this.transport);
         info('Transport connected');
@@ -153,4 +119,4 @@ export class StreamableHttpTransport implements MCPTransport {
             });
         }
     }
-} 
+}

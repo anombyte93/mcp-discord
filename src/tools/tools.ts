@@ -1,5 +1,3 @@
-import { Client } from "discord.js";
-import { z } from "zod";
 import { ToolResponse, ToolContext, ToolHandler } from "./types.js";
 import { loginHandler } from './login.js';
 import { sendMessageHandler } from './send-message.js';
@@ -111,7 +109,6 @@ export {
   listServersHandler,
   searchMessagesHandler,
   deployCommandsHandler,
-  // Moderation handlers
   kickMemberHandler,
   banUserHandler,
   unbanUserHandler,
@@ -119,17 +116,14 @@ export {
   removeTimeoutHandler,
   listBansHandler,
   warnUserHandler,
-  // Audit log handlers
   getAuditLogsHandler,
   getModerationLogsHandler,
-  // Voice channel handlers
   createVoiceChannelHandler,
   editVoiceChannelHandler,
   moveMemberHandler,
   setMemberVoiceStateHandler,
   getVoiceStateHandler,
   disconnectAllHandler,
-  // Role management handlers
   listRolesHandler,
   getRoleHandler,
   createRoleHandler,
@@ -140,7 +134,6 @@ export {
   getMemberRolesHandler,
   getRoleMembersHandler,
   bulkAssignRoleHandler,
-  // Scheduled message handlers
   scheduleMessageHandler,
   scheduleAnnouncementHandler,
   cancelScheduledHandler,
@@ -150,7 +143,7 @@ export {
 // Export common types
 export { ToolResponse, ToolContext, ToolHandler };
 
-// Create tool context
-export function createToolContext(client: Client): ToolContext {
-  return { client };
-} 
+// Create tool context — now empty since Moll-E owns the connection
+export function createToolContext(): ToolContext {
+  return {};
+}

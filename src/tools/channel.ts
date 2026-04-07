@@ -1,5 +1,7 @@
-import { z } from "zod";
-import { ChannelType } from "discord.js";
+/**
+ * Channel management tools — proxied to Moll-E daemon
+ */
+
 import { ToolContext, ToolResponse } from "./types.js";
 import {
   CreateTextChannelSchema,
@@ -10,319 +12,68 @@ import {
   DeleteCategorySchema,
   EditChannelSchema
 } from "../schemas.js";
-import { handleDiscordError } from "../errorHandler.js";
+import { proxyToMolle } from './proxy.js';
 
-  // Category creation handler
 export async function createCategoryHandler(
   args: unknown,
-  context: ToolContext
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { guildId, name, position, reason } = CreateCategorySchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-    const guild = await context.client.guilds.fetch(guildId);
-    if (!guild) {
-      return {
-        content: [{ type: "text", text: `Cannot find guild with ID: ${guildId}` }],
-        isError: true
-      };
-    }
-    const options: any = { name, type: ChannelType.GuildCategory };
-    if (typeof position === "number") options.position = position;
-    if (reason) options.reason = reason;
-    const category = await guild.channels.create(options);
-    return {
-      content: [{ type: "text", text: `Successfully created category "${name}" with ID: ${category.id}` }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('POST', `/discord/guilds/${guildId}/categories`, {
+    name, position, reason
+  });
 }
 
-// Category edit handler
 export async function editCategoryHandler(
   args: unknown,
-  context: ToolContext
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { categoryId, name, position, reason } = EditCategorySchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-    const category = await context.client.channels.fetch(categoryId);
-    if (!category || category.type !== ChannelType.GuildCategory) {
-      return {
-        content: [{ type: "text", text: `Cannot find category with ID: ${categoryId}` }],
-        isError: true
-      };
-    }
-    const update: any = {};
-    if (name) update.name = name;
-    if (typeof position === "number") update.position = position;
-    if (reason) update.reason = reason;
-    await category.edit(update);
-    return {
-      content: [{ type: "text", text: `Successfully edited category with ID: ${categoryId}` }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('PATCH', `/discord/channels/${categoryId}`, {
+    name, position, reason
+  });
 }
 
-// Category deletion handler
 export async function deleteCategoryHandler(
   args: unknown,
-  context: ToolContext
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { categoryId, reason } = DeleteCategorySchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-    const category = await context.client.channels.fetch(categoryId);
-    if (!category || category.type !== ChannelType.GuildCategory) {
-      return {
-        content: [{ type: "text", text: `Cannot find category with ID: ${categoryId}` }],
-        isError: true
-      };
-    }
-    await category.delete(reason || "Category deleted via API");
-    return {
-      content: [{ type: "text", text: `Successfully deleted category with ID: ${categoryId}` }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('DELETE', `/discord/channels/${categoryId}?reason=${encodeURIComponent(reason || '')}`);
 }
 
-  // Text channel creation handler
 export async function createTextChannelHandler(
-  args: unknown, 
-  context: ToolContext
+  args: unknown,
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { guildId, channelName, topic, reason } = CreateTextChannelSchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-
-    const guild = await context.client.guilds.fetch(guildId);
-    if (!guild) {
-      return {
-        content: [{ type: "text", text: `Cannot find guild with ID: ${guildId}` }],
-        isError: true
-      };
-    }
-
-    // Create the text channel
-    const channelOptions: any = {
-      name: channelName,
-      type: ChannelType.GuildText
-    };
-    if (topic) channelOptions.topic = topic;
-    if (reason) channelOptions.reason = reason;
-    const channel = await guild.channels.create(channelOptions);
-
-    return {
-      content: [{ 
-        type: "text", 
-        text: `Successfully created text channel "${channelName}" with ID: ${channel.id}` 
-      }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('POST', `/discord/guilds/${guildId}/channels`, {
+    name: channelName, topic, reason, type: 'text'
+  });
 }
 
-// Channel deletion handler
 export async function deleteChannelHandler(
-  args: unknown, 
-  context: ToolContext
+  args: unknown,
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { channelId, reason } = DeleteChannelSchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-
-    const channel = await context.client.channels.fetch(channelId);
-    if (!channel) {
-      return {
-        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
-        isError: true
-      };
-    }
-
-    // Check if channel can be deleted (has delete method)
-    if (!('delete' in channel)) {
-      return {
-        content: [{ type: "text", text: `This channel type does not support deletion or the bot lacks permissions` }],
-        isError: true
-      };
-    }
-
-    // Delete the channel
-    await channel.delete(reason || "Channel deleted via API");
-
-    return {
-      content: [{ 
-        type: "text", 
-        text: `Successfully deleted channel with ID: ${channelId}` 
-      }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('DELETE', `/discord/channels/${channelId}?reason=${encodeURIComponent(reason || '')}`);
 }
 
-// Message reading handler
 export async function readMessagesHandler(
-  args: unknown, 
-  context: ToolContext
+  args: unknown,
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { channelId, limit } = ReadMessagesSchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-
-    const channel = await context.client.channels.fetch(channelId);
-    if (!channel) {
-      return {
-        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
-        isError: true
-      };
-    }
-
-    // Check if channel has messages (text channel, thread, etc.)
-    if (!channel.isTextBased() || !('messages' in channel)) {
-      return {
-        content: [{ type: "text", text: `Channel type does not support reading messages` }],
-        isError: true
-      };
-    }
-
-    // Fetch messages
-    const messages = await channel.messages.fetch({ limit });
-    
-    if (messages.size === 0) {
-      return {
-        content: [{ type: "text", text: `No messages found in channel` }]
-      };
-    }
-
-    // Format messages 
-    const formattedMessages = messages.map(msg => ({
-      id: msg.id,
-      content: msg.content,
-      author: {
-        id: msg.author.id,
-        username: msg.author.username,
-        bot: msg.author.bot
-      },
-      timestamp: msg.createdAt,
-      attachments: msg.attachments.size,
-      embeds: msg.embeds.length,
-      replyTo: msg.reference ? msg.reference.messageId : null
-    })).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
-
-    return {
-      content: [{
-        type: "text",
-        text: JSON.stringify({
-          channelId,
-          messageCount: formattedMessages.length,
-          messages: formattedMessages
-        }, null, 2)
-      }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('GET', `/discord/channels/${channelId}/messages?limit=${limit || 50}`);
 }
 
-// Channel edit handler - for moving channels to categories, renaming, etc.
 export async function editChannelHandler(
   args: unknown,
-  context: ToolContext
+  _context: ToolContext
 ): Promise<ToolResponse> {
   const { channelId, parentId, name, topic, position, lockPermissions, reason } = EditChannelSchema.parse(args);
-  try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-
-    const channel = await context.client.channels.fetch(channelId);
-    if (!channel) {
-      return {
-        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
-        isError: true
-      };
-    }
-
-    // Check if channel supports editing (guild channels)
-    if (!('edit' in channel) || !('setParent' in channel)) {
-      return {
-        content: [{ type: "text", text: `This channel type does not support editing` }],
-        isError: true
-      };
-    }
-
-    const updates: string[] = [];
-
-    // Handle parent (category) change using setParent for proper handling
-    if (parentId !== undefined) {
-      await (channel as any).setParent(parentId, {
-        lockPermissions: lockPermissions ?? false,
-        reason: reason || "Channel moved via API"
-      });
-      updates.push(parentId === null ? "removed from category" : `moved to category ${parentId}`);
-    }
-
-    // Handle other updates
-    const editOptions: any = {};
-    if (name) editOptions.name = name;
-    if (topic !== undefined) editOptions.topic = topic;
-    if (typeof position === "number") editOptions.position = position;
-    if (reason) editOptions.reason = reason;
-
-    if (Object.keys(editOptions).length > 0) {
-      await (channel as any).edit(editOptions);
-      if (name) updates.push(`renamed to "${name}"`);
-      if (topic !== undefined) updates.push("topic updated");
-      if (typeof position === "number") updates.push(`position set to ${position}`);
-    }
-
-    return {
-      content: [{
-        type: "text",
-        text: `Successfully edited channel ${channelId}: ${updates.length > 0 ? updates.join(", ") : "no changes made"}`
-      }]
-    };
-  } catch (error) {
-    return handleDiscordError(error);
-  }
+  return proxyToMolle('PATCH', `/discord/channels/${channelId}`, {
+    parentId, name, topic, position, lockPermissions, reason
+  });
 }

@@ -1,13 +1,11 @@
-import { Client } from "discord.js";
-
 export interface ToolResponse {
   content: { type: string; text: string }[];
   isError?: boolean;
   [key: string]: unknown;
 }
 
-export interface ToolContext {
-  client: Client;
-}
+// ToolContext is now empty — all operations go through proxyToMolle.
+// Kept as a type so handler signatures stay stable.
+export interface ToolContext {}
 
-export type ToolHandler<T = any> = (args: T, context: ToolContext) => Promise<ToolResponse>; 
+export type ToolHandler<T = any> = (args: T, context: ToolContext) => Promise<ToolResponse>;

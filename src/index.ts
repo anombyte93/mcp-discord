@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { Client } from "discord.js";
 import { config as dotenvConfig } from 'dotenv';
 import { DiscordMCPServer } from './server.js';
 import { StdioTransport, StreamableHttpTransport } from './transport.js';
@@ -10,46 +9,18 @@ dotenvConfig();
 
 // Configuration with priority for command line arguments
 const config = {
-    DISCORD_TOKEN: (() => {
-        try {
-            // First try to get from command line arguments
-            const configIndex = process.argv.indexOf('--config');
-            if (configIndex !== -1 && configIndex + 1 < process.argv.length) {
-                const configArg = process.argv[configIndex + 1];
-                // Handle both string and object formats
-                if (typeof configArg === 'string') {
-                    try {
-                        const parsedConfig = JSON.parse(configArg);
-                        return parsedConfig.DISCORD_TOKEN;
-                    } catch (err) {
-                        // If not valid JSON, try using the string directly
-                        return configArg;
-                    }
-                }
-            }
-            // Then try environment variable
-            return process.env.DISCORD_TOKEN;
-        } catch (err) {
-            error('Error parsing config: ' + String(err));
-            return null;
-        }
-    })(),
     TRANSPORT: (() => {
-        // Check for transport type argument
         const transportIndex = process.argv.indexOf('--transport');
         if (transportIndex !== -1 && transportIndex + 1 < process.argv.length) {
             return process.argv[transportIndex + 1];
         }
-        // Default to stdio
         return 'stdio';
     })(),
     HTTP_PORT: (() => {
-        // Check for port argument
         const portIndex = process.argv.indexOf('--port');
         if (portIndex !== -1 && portIndex + 1 < process.argv.length) {
             return parseInt(process.argv[portIndex + 1]);
         }
-        // Default port for MCP
         return 8080;
     })(),
     HTTP_AUTH_TOKEN: (() => {
@@ -68,21 +39,8 @@ const config = {
     })()
 };
 
-// Create Discord client in REST-only mode (no gateway WebSocket).
-// Multiple MCP instances share the same bot token — only phone-bridge
-// should hold the single gateway connection Discord allows per token.
-const client = new Client({
-    intents: []  // No gateway intents — REST-only mode
-});
-
-// Set token for REST API calls without opening a gateway connection.
-// client.login() opens a WebSocket — we deliberately skip it.
-if (config.DISCORD_TOKEN) {
-    client.token = config.DISCORD_TOKEN;
-    info('Discord token set for REST-only operation (no gateway connection)');
-} else {
-    warn('No Discord token found — REST API calls will fail');
-}
+const MOLLE_URL = process.env.MOLLE_URL || 'http://127.0.0.1:3100';
+info(`DiscordMCP starting in proxy mode — Moll-E daemon at ${MOLLE_URL}`);
 
 // Initialize transport based on configuration
 const initializeTransport = () => {
@@ -105,32 +63,30 @@ const initializeTransport = () => {
 
 // Create and start MCP server with selected transport
 const transport = initializeTransport();
-const mcpServer = new DiscordMCPServer(client, transport);
+const mcpServer = new DiscordMCPServer(transport);
 
 try {
     await mcpServer.start();
     info('MCP server started successfully');
-    
+
     // Keep the Node.js process running
     if (config.TRANSPORT.toLowerCase() === 'http') {
-        // Send a heartbeat every 30 seconds to keep the process alive
         setInterval(() => {
             info('MCP server is running');
         }, 30000);
-        
-        // Handle termination signals
+
         process.on('SIGINT', async () => {
             info('Received SIGINT. Shutting down server...');
             await mcpServer.stop();
             process.exit(0);
         });
-        
+
         process.on('SIGTERM', async () => {
             info('Received SIGTERM. Shutting down server...');
             await mcpServer.stop();
             process.exit(0);
         });
-        
+
         info('Server running in keep-alive mode. Press Ctrl+C to stop.');
     }
 } catch (err) {
